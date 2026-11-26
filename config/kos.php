@@ -1,7 +1,7 @@
 <?php
 /**
  * NAMA FILE: config/kos.php
- * FUNGSI: Menyimpan data kontak, nomor WhatsApp, telepon, jam operasional, aturan bisnis, keamanan, dan log aktivitas.
+ * FUNGSI: Menyimpan data kontak, nomor WhatsApp, telepon, jam operasional, aturan bisnis, keamanan, log aktivitas, dan notifikasi pemilik.
  * HALAMAN: Seluruh halaman publik dan panel admin.
  * CARA MENGUBAH: Ubah nilai konfigurasi pada array di bawah ini.
  */
@@ -55,5 +55,30 @@ return [
     'log_aktivitas' => [
         // Jumlah baris log yang ditampilkan per halaman
         'per_halaman' => 25,
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | DITAMBAHKAN TAHAP 10: Notifikasi Pemilik
+    |--------------------------------------------------------------------------
+    | Mengatur kanal pengiriman notifikasi, jadwal pengingat rekap bulanan dan
+    | tunggakan mingguan, paginasi daftar notifikasi, serta interval polling
+    | lencana angka belum dibaca di halaman panel pemilik.
+    */
+    'notifikasi' => [
+        // Kanal pengiriman notifikasi bawaan (dapat ditambah kanal lain di masa depan, mis. FCM)
+        'kanal' => ['database'],
+
+        // Tanggal setiap bulan untuk membuat pengingat rekap bulan sebelumnya (1 = tanggal 1)
+        'hari_rekap' => 1,
+
+        // Hari dalam seminggu untuk pengingat tunggakan (1 = Senin, 2 = Selasa, ..., 7 = Minggu)
+        'hari_tunggakan' => 1,
+
+        // Jumlah kartu notifikasi yang ditampilkan per halaman
+        'jumlah_per_halaman' => 20,
+
+        // Interval pembaruan otomatis angka lencana notifikasi (dalam detik)
+        'interval_polling_detik' => 60,
     ],
 ];

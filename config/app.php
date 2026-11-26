@@ -27,7 +27,8 @@ return [
     */
 
     'env' => env('APP_ENV', 'production'),
-
+    // DITAMBAHKAN TAHAP 10: Zona waktu aplikasi menggunakan WIB (Asia/Jakarta)
+    'timezone' => 'Asia/Jakarta',
     /*
     |--------------------------------------------------------------------------
     | Application Debug Mode

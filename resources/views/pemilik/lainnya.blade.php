@@ -24,6 +24,10 @@
         <div class="card border-0 shadow-sm rounded-4 p-4 bg-light h-100">
             <h3 class="fw-bold mb-3">Personalisasi & Akun</h3>
             <div class="d-grid gap-3">
+                {{-- ===== BAGIAN: TAUTAN PENGATURAN NOTIFIKASI (TAHAP 10) ===== --}}
+                <a href="{{ route('pemilik.notifikasi.pengaturan') }}" class="btn btn-outline-primary btn-lg rounded-pill py-3 fw-bold text-start px-4">
+                    Pengaturan Notifikasi
+                </a>
                 <a href="{{ route('password.change') }}" class="btn btn-outline-secondary btn-lg rounded-pill py-3 fw-bold">Ganti Kata Sandi</a>
                 <form action="{{ route('logout') }}" method="POST">
                     @csrf
@@ -35,7 +39,7 @@
 </div>
 
 {{-- ===== BAGIAN: KARTU LOG AKTIVITAS (TAHAP 9B) ===== --}}
-<div class="col-md-6">
+<div class="col-md-6 mt-4">
     <a href="{{ route('pemilik.log') }}" class="card border-0 shadow-sm rounded-4 p-4 text-decoration-none h-100 bg-white">
         <h3 class="fw-bold text-primary mb-2">Log Aktivitas</h3>
         <p class="text-muted fs-5 mb-0">Lihat catatan aktivitas masuk, pembayaran, penghuni, kamar, dan pengaturan.</p>

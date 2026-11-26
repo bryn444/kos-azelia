@@ -1,0 +1,84 @@
+<?php
+/**
+ * NAMA FILE: PenghuniObserver.php (DITAMBAHKAN TAHAP 10)
+ * FUNGSI: Mengirim notifikasi ke pemilik saat penghuni baru masuk atau ditandai keluar.
+ * HALAMAN: Proses latar belakang model Penghuni.
+ * CARA MENGUBAH: Sesuaikan kondisi pemicu notifikasi pada method created() dan updated().
+ */
+
+namespace App\Observers;
+
+use App\Models\Pengguna;
+use App\Models\Penghuni;
+use App\Notifications\PenghuniKeluar;
+use App\Notifications\PenghuniMasuk;
+use App\Services\JatuhTempoService;
+use Throwable;
+
+class PenghuniObserver
+{
+    /**
+     * Mengirim notifikasi PenghuniMasuk saat data penghuni baru dibuat.
+     * Alasan: Pemilik mengetahui saat kamar terisi penghuni baru.
+     */
+    public function created(Penghuni $penghuni): void
+    {
+        if (app()->runningInConsole()) {
+            return;
+        }
+
+        try {
+            $penerima = Pengguna::where('role', 'pemilik')->get();
+            foreach ($penerima as $pemilik) {
+                if ($pemilik->notifikasiAktif('penghuni_masuk_keluar')) {
+                    $pemilik->notify(new PenghuniMasuk($penghuni));
+                }
+            }
+        } catch (Throwable $e) {
+            report($e);
+        }
+    }
+
+    /**
+     * Mengirim notifikasi PenghuniKeluar saat status penghuni berubah menjadi 'keluar'.
+     * Alasan: Pemilik mengetahui kamar kembali kosong serta apakah penghuni masih memiliki tunggakan.
+     */
+    public function updated(Penghuni $penghuni): void
+    {
+        if (app()->runningInConsole()) {
+            return;
+        }
+
+        if (!$penghuni->wasChanged('status') || $penghuni->status !== 'keluar') {
+            return;
+        }
+
+        try {
+            $jumlahBulanTunggakan = $this->hitungBulanMenunggak($penghuni);
+
+            $penerima = Pengguna::where('role', 'pemilik')->get();
+            foreach ($penerima as $pemilik) {
+                if ($pemilik->notifikasiAktif('penghuni_masuk_keluar')) {
+                    $pemilik->notify(new PenghuniKeluar($penghuni, $jumlahBulanTunggakan));
+                }
+            }
+        } catch (Throwable $e) {
+            report($e);
+        }
+    }
+
+    /**
+     * Menghitung perkiraan jumlah bulan tunggakan saat penghuni keluar.
+     * Alasan: Menyertakan informasi tunggakan pada pesan notifikasi keluar bila ada.
+     */
+    private function hitungBulanMenunggak(Penghuni $penghuni): int
+    {
+        $st = app(JatuhTempoService::class)->hitungStatusPenghuni($penghuni);
+        if (($st['kode'] ?? '') !== 'menunggak') {
+            return 0;
+        }
+
+        $hariTerlambat = max(1, (int) ($st['hari_terlambat'] ?? 1));
+        return max(1, (int) ceil($hariTerlambat / 30));
+    }
+}

@@ -7,9 +7,24 @@
             <li class="nav-item text-center"><a href="{{ route('pengelola.pembayaran') }}" class="nav-link fs-6 {{ request()->routeIs('pengelola.pembayaran*') ? 'text-primary fw-bold' : 'text-dark' }}">Pembayaran</a></li>
             <li class="nav-item text-center"><a href="{{ route('pengelola.lainnya') }}" class="nav-link fs-6 {{ request()->routeIs('pengelola.lainnya*') ? 'text-primary fw-bold' : 'text-dark' }}">Lainnya</a></li>
         @elseif(auth()->user()->role === 'pemilik')
+            @php
+                $jmlNotifMobile = (int) ($jumlahNotifBelumDibaca ?? 0);
+            @endphp
             <li class="nav-item text-center"><a href="{{ route('pemilik.rekap') }}" class="nav-link fs-6 {{ request()->routeIs('pemilik.rekap') ? 'text-primary fw-bold' : 'text-dark' }}">Rekap</a></li>
             <li class="nav-item text-center"><a href="{{ route('pemilik.belum_bayar') }}" class="nav-link fs-6 {{ request()->routeIs('pemilik.belum_bayar*') ? 'text-primary fw-bold' : 'text-dark' }}">Belum Bayar</a></li>
             <li class="nav-item text-center"><a href="{{ route('pemilik.laporan') }}" class="nav-link fs-6 {{ request()->routeIs('pemilik.laporan*') ? 'text-primary fw-bold' : 'text-dark' }}">Laporan</a></li>
+            {{-- ===== BAGIAN: MENU NOTIFIKASI PEMILIK DI NAVIGASI HP (TAHAP 10) ===== --}}
+            <li class="nav-item text-center">
+                <a href="{{ route('pemilik.notifikasi') }}" class="nav-link fs-6 {{ request()->routeIs('pemilik.notifikasi*') ? 'text-primary fw-bold' : 'text-dark' }}">
+                    Notifikasi
+                    <span class="badge rounded-pill bg-danger ms-1 {{ $jmlNotifMobile > 0 ? '' : 'd-none' }}"
+                          data-notif-badge
+                          data-notif-url="{{ route('pemilik.notifikasi.hitung') }}"
+                          data-notif-interval="{{ (int) config('kos.notifikasi.interval_polling_detik', 60) }}">
+                        {{ $jmlNotifMobile > 9 ? '9+' : $jmlNotifMobile }}
+                    </span>
+                </a>
+            </li>
             <li class="nav-item text-center"><a href="{{ route('pemilik.lainnya') }}" class="nav-link fs-6 {{ request()->routeIs('pemilik.lainnya*') ? 'text-primary fw-bold' : 'text-dark' }}">Lainnya</a></li>
         @endif
     </ul>
