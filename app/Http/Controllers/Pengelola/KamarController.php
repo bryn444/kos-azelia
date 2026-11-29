@@ -1,6 +1,6 @@
 <?php
 /**
- * NAMA FILE: KamarController.php (DIPERBARUI TAHAP 5A, TAHAP 8, TAHAP 9A, TAHAP 9B & REVISI KAMAR 1)
+ * NAMA FILE: KamarController.php (DIPERBARUI TAHAP 5A, TAHAP 8, TAHAP 9A, TAHAP 9B, REVISI KAMAR 1 & REVISI KAMAR 2)
  * FUNGSI: Mengelola CRUD kamar, penempatan denah, fasilitas, status booking, foto, dan log aktivitas.
  * HALAMAN: Panel Pengelola - Modul Kamar.
  * CARA MENGUBAH: Sesuaikan batas aturan pada config/kos.php dan config/denah.php.
@@ -21,10 +21,10 @@ use Illuminate\Validation\Rule;
 class KamarController extends Controller
 {
     /**
-     * Menampilkan daftar kamar beserta informasi ketidaksesuaian status bila ada.
-     * Alasan: Pengelola dapat melihat status kamar dan segera memperbaiki bila tidak sesuai penghuni aktif.
+     * Menampilkan halaman denah interaktif & daftar kamar beserta informasi ketidaksesuaian status bila ada.
+     * Alasan: Pengelola dapat memantau status kamar secara visual di denah maupun daftar tanpa N+1 query.
      */
-    public function index()
+    public function index(Request $request)
     {
         $kamars = Kamar::with(['penghuniAktif', 'fotos', 'sampul'])->orderBy('nomor_kamar')->get();
 
@@ -32,7 +32,58 @@ class KamarController extends Controller
             return $k->status !== $k->statusSeharusnya();
         })->count();
 
-        return view('pengelola.kamar.index', compact('kamars', 'jumlahTidakSesuai'));
+        // DITAMBAHKAN REVISI KAMAR 2: Siapkan data kamar untuk JSON denah interaktif dan info config denah
+        $layoutDenah = config('denah.layout', []);
+        $infoLantaiDenah = config('denah.lantai', []);
+        $viewboxDenah = config('denah.viewbox', '0 0 560 670');
+        $pilihId = $request->query('pilih');
+
+        $dataKamarDenah = $kamars->map(function (Kamar $k) use ($infoLantaiDenah) {
+            $lantai = $k->lantai_denah;
+            $infoLantai = $lantai && isset($infoLantaiDenah[$lantai]) ? $infoLantaiDenah[$lantai] : [];
+            $fasilitasKamar = is_array($k->fasilitas) && count($k->fasilitas) > 0
+                ? $k->fasilitas
+                : ($infoLantai['fasilitas_default'] ?? []);
+
+            $urlsFoto = $k->fotos
+                ? $k->fotos->map(function (KamarFoto $foto) {
+                    return $foto->url;
+                })->filter()->values()->all()
+                : [];
+
+            if (empty($urlsFoto)) {
+                $urlsFoto = [$k->sampul_url];
+            }
+
+            return [
+                'id' => $k->id,
+                'nomor' => $k->nomor_kamar,
+                'slot' => $k->denah_slot,
+                'lantai' => $lantai,
+                'status' => $k->status_tampil,
+                'tarif' => (int) $k->tarif,
+                'fasilitas' => $fasilitasKamar,
+                'ukuran' => $k->ukuran,
+                'deskripsi' => $k->deskripsi,
+                'unggulan' => (bool) $k->unggulan,
+                'foto' => $urlsFoto,
+                'penghuni' => $k->penghuniAktif ? $k->penghuniAktif->nama_lengkap : null,
+                'booking_sampai' => $k->booking_sampai ? $k->booking_sampai->format('d-m-Y') : null,
+                'booking_catatan' => $k->booking_catatan,
+                'booking_kedaluwarsa' => (bool) $k->booking_kedaluwarsa,
+                'edit_url' => route('pengelola.kamar.edit', $k->id),
+            ];
+        })->values()->all();
+
+        return view('pengelola.kamar.index', compact(
+            'kamars',
+            'jumlahTidakSesuai',
+            'dataKamarDenah',
+            'layoutDenah',
+            'infoLantaiDenah',
+            'viewboxDenah',
+            'pilihId'
+        ));
     }
 
     /**
@@ -238,7 +289,9 @@ class KamarController extends Controller
             );
         }
 
-        return redirect()->route('pengelola.kamar')->with('sukses', 'Data kamar baru berhasil ditambahkan.');
+        // DITAMBAHKAN REVISI KAMAR 2: Arahkan ke halaman denah dengan parameter pilih ID kamar baru
+        return redirect()->route('pengelola.kamar', ['pilih' => $kamarBaru->id])
+            ->with('sukses', 'Data kamar baru berhasil ditambahkan.');
     }
 
     /**
@@ -492,7 +545,9 @@ class KamarController extends Controller
             $kamar->toArray()
         );
 
-        return redirect()->route('pengelola.kamar')->with('sukses', 'Data kamar berhasil diperbarui.');
+        // DITAMBAHKAN REVISI KAMAR 2: Arahkan ke halaman denah dengan parameter pilih ID kamar yang diubah
+        return redirect()->route('pengelola.kamar', ['pilih' => $kamar->id])
+            ->with('sukses', 'Data kamar berhasil diperbarui.');
     }
 
     /**

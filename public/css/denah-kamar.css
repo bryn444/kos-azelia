@@ -1,0 +1,711 @@
+/**
+ * NAMA FILE: public/css/denah-kamar.css (DITAMBAHKAN REVISI KAMAR 2)
+ * FUNGSI: Mengatur tata letak, palet warna terang, ukuran teks besar, dan tombol >= 60px untuk denah interaktif.
+ * HALAMAN: Panel Pengelola - Modul Kamar (Tampilan Denah & Daftar).
+ * CARA MENGUBAH: Ubah variabel warna pada bagian "PETA WARNA" di :root atau aturan tata letak di bawahnya.
+ */
+
+:root {
+  /* ===== PETA WARNA (PALET TERANG DENAH KOS) ===== */
+  --denah-paper: #FAFBFA;        /* Latar kertas gambar denah */
+  --denah-surface: #FFFFFF;      /* Latar kartu panel detail & kontrol */
+  --denah-soft-bg: #F1F4F3;      /* Latar chip fasilitas & area penunjang */
+  --denah-ink: #1C2629;          /* Warna teks utama gelap berkontras tinggi */
+  --denah-muted: #4E5C60;        /* Warna teks label & keterangan pendukung */
+  --denah-line: #CFD8D5;         /* Warna garis batas kartu dan kotak */
+  --denah-wall: #2A3538;         /* Warna garis dinding bangunan dan kamar */
+  --denah-accent: #2F5D8A;       /* Warna aksen utama & fokus aktif */
+  --denah-accent-soft: #E3ECF5;  /* Latar aksen lembut */
+
+  --denah-free: #1E7A52;         /* Warna status kosong (hijau) */
+  --denah-free-soft: #D9F0E3;    /* Latar isian kamar kosong */
+
+  --denah-booked: #9C6308;       /* Warna status dibooking (kuning/amber) */
+  --denah-booked-soft: #F6E9CF;  /* Latar isian kamar dibooking */
+
+  --denah-taken: #6B7678;        /* Warna status terisi (abu-abu) */
+  --denah-taken-soft: #E5E9E8;   /* Latar isian kamar terisi */
+
+  --denah-star: #B47B08;         /* Warna ikon bintang kamar unggulan */
+  --denah-warn-bg: #FFF6DC;      /* Latar kotak peringatan booking kedaluwarsa */
+  --denah-warn-border: #D9A21B;  /* Garis kotak peringatan booking kedaluwarsa */
+
+  /* Font panel sesuai tema */
+  --denah-font: "Poppins", system-ui, -apple-system, sans-serif;
+}
+
+.denah-wrapper {
+  font-family: var(--denah-font);
+  color: var(--denah-ink);
+  display: grid;
+  gap: 20px;
+}
+
+/* ===== BARIS KONTROL LANTAI, SOROT KOSONG & MODE TAMPILAN ===== */
+.denah-toolbar {
+  background: var(--denah-surface);
+  border: 1px solid var(--denah-line);
+  border-radius: 16px;
+  padding: 16px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.denah-toolbar-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.denah-tabs {
+  display: inline-flex;
+  background: var(--denah-soft-bg);
+  border: 1px solid var(--denah-line);
+  border-radius: 12px;
+  padding: 4px;
+  gap: 4px;
+}
+
+.denah-tab-btn {
+  font-family: var(--denah-font);
+  font-size: 16px;
+  font-weight: 700;
+  min-height: 60px;
+  padding: 10px 18px;
+  border-radius: 10px;
+  border: 0;
+  background: transparent;
+  color: var(--denah-ink);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.denah-tab-btn[aria-selected="true"] {
+  background: var(--denah-accent);
+  color: var(--denah-surface);
+}
+
+.denah-tab-badge {
+  font-size: 14px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--denah-free-soft);
+  color: var(--denah-free);
+}
+
+.denah-toggle-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 60px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--denah-line);
+  background: var(--denah-surface);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--denah-ink);
+  cursor: pointer;
+  user-select: none;
+}
+
+.denah-toggle-check input[type="checkbox"] {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--denah-free);
+  cursor: pointer;
+}
+
+.denah-mode-switch {
+  display: inline-flex;
+  border: 1px solid var(--denah-line);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--denah-soft-bg);
+}
+
+.denah-mode-btn {
+  font-family: var(--denah-font);
+  font-size: 16px;
+  font-weight: 700;
+  min-height: 60px;
+  padding: 10px 18px;
+  border: 0;
+  background: transparent;
+  color: var(--denah-ink);
+  cursor: pointer;
+}
+
+.denah-mode-btn.is-active {
+  background: var(--denah-ink);
+  color: var(--denah-surface);
+}
+
+/* ===== TATA LETAK UTAMA DENAH (KIRI) & PANEL DETAIL (KANAN) ===== */
+.denah-main-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(320px, 0.85fr);
+  gap: 20px;
+  align-items: start;
+}
+
+@media (max-width: 860px) {
+  .denah-main-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.denah-board {
+  background: var(--denah-paper);
+  border: 1px solid var(--denah-line);
+  border-radius: 16px;
+  padding: 16px;
+  min-width: 0;
+}
+
+.denah-board-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.denah-board-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--denah-ink);
+}
+
+.denah-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--denah-ink);
+}
+
+.denah-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.denah-swatch {
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  border: 2px solid var(--denah-wall);
+  display: inline-block;
+}
+
+.denah-swatch.is-kosong {
+  background: var(--denah-free-soft);
+  border-color: var(--denah-free);
+}
+
+.denah-swatch.is-booking {
+  background: var(--denah-booked-soft);
+  border-color: var(--denah-booked);
+}
+
+.denah-swatch.is-terisi {
+  background: var(--denah-taken-soft);
+  border-color: var(--denah-taken);
+}
+
+.denah-swatch-star {
+  color: var(--denah-star);
+  font-size: 18px;
+  line-height: 1;
+  font-weight: 700;
+}
+
+/* Wadah gulir mendatar bila lebar layar sempit */
+.denah-svg-scroll {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.denah-svg-host {
+  min-width: 340px;
+  width: 100%;
+}
+
+.denah-svg-host svg {
+  display: block;
+  width: 100%;
+  min-width: 340px;
+  height: auto;
+}
+
+/* Gaya elemen di dalam SVG denah */
+.denah-wall {
+  fill: none;
+  stroke: var(--denah-wall);
+  stroke-width: 3;
+}
+
+.denah-outer {
+  fill: none;
+  stroke: var(--denah-wall);
+  stroke-width: 5;
+  stroke-linecap: square;
+}
+
+.denah-area-box {
+  fill: var(--denah-paper);
+  stroke: var(--denah-wall);
+  stroke-width: 3;
+}
+
+.denah-area-box.is-open {
+  fill: none;
+  stroke: none;
+}
+
+.denah-area-label {
+  fill: var(--denah-muted);
+  font-family: var(--denah-font);
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.denah-stair-box {
+  fill: var(--denah-paper);
+  stroke: var(--denah-wall);
+  stroke-width: 2;
+}
+
+.denah-stair-line {
+  stroke: var(--denah-muted);
+  stroke-width: 1.4;
+}
+
+.denah-door-gap {
+  stroke: var(--denah-paper);
+  stroke-width: 5;
+}
+
+.denah-door-leaf {
+  fill: none;
+  stroke: var(--denah-wall);
+  stroke-width: 1.5;
+}
+
+.denah-door-arc {
+  fill: none;
+  stroke: var(--denah-muted);
+  stroke-width: 1.2;
+  stroke-dasharray: 3 3;
+}
+
+.denah-room-group {
+  cursor: pointer;
+  outline: none;
+}
+
+.denah-room-fill {
+  stroke-width: 0;
+}
+
+.denah-room-group.status-kosong .denah-room-fill {
+  fill: var(--denah-free-soft);
+}
+
+.denah-room-group.status-booking .denah-room-fill {
+  fill: var(--denah-booked-soft);
+}
+
+.denah-room-group.status-terisi .denah-room-fill {
+  fill: var(--denah-taken-soft);
+}
+
+.denah-room-hatch {
+  fill: url(#denahHatchTerisi);
+}
+
+.denah-room-code {
+  font-family: var(--denah-font);
+  font-weight: 700;
+  font-size: 22px;
+  fill: var(--denah-ink);
+}
+
+.denah-room-status {
+  font-family: var(--denah-font);
+  font-weight: 700;
+  font-size: 12.5px;
+}
+
+.denah-room-group.status-kosong .denah-room-status {
+  fill: var(--denah-free);
+}
+
+.denah-room-group.status-booking .denah-room-status {
+  fill: var(--denah-booked);
+}
+
+.denah-room-group.status-terisi .denah-room-status {
+  fill: var(--denah-taken);
+}
+
+.denah-room-star {
+  fill: var(--denah-star);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.denah-room-clock {
+  fill: none;
+  stroke: var(--denah-booked);
+  stroke-width: 1.8;
+}
+
+.denah-room-sel {
+  fill: none;
+  stroke: var(--denah-accent);
+  stroke-width: 4;
+  opacity: 0;
+}
+
+.denah-room-group.is-selected .denah-room-sel {
+  opacity: 1;
+}
+
+.denah-svg-host.is-dim-non-kosong .denah-room-group:not(.status-kosong) {
+  opacity: 0.28;
+}
+
+#denahHatchTerisi line {
+  stroke: var(--denah-taken);
+  stroke-width: 1.2;
+  opacity: 0.65;
+}
+
+.denah-hint {
+  font-size: 16px;
+  color: var(--denah-muted);
+  margin-top: 10px;
+}
+
+/* ===== PANEL DETAIL KAMAR TERPILIH ===== */
+.denah-detail-panel {
+  background: var(--denah-surface);
+  border: 1px solid var(--denah-line);
+  border-radius: 16px;
+  padding: 22px;
+  display: grid;
+  gap: 16px;
+  font-size: 16px;
+  position: sticky;
+  top: 20px;
+}
+
+@media (max-width: 860px) {
+  .denah-detail-panel {
+    position: static;
+  }
+}
+
+.denah-slider-box {
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--denah-line);
+  background: var(--denah-soft-bg);
+}
+
+.denah-slider-img {
+  display: block;
+  width: 100%;
+  height: 220px;
+  object-fit: cover;
+}
+
+.denah-slider-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--denah-surface);
+  border-top: 1px solid var(--denah-line);
+}
+
+.denah-slider-btn {
+  font-family: var(--denah-font);
+  font-size: 18px;
+  font-weight: 700;
+  min-width: 60px;
+  min-height: 60px;
+  border-radius: 10px;
+  border: 1px solid var(--denah-line);
+  background: var(--denah-surface);
+  color: var(--denah-ink);
+  cursor: pointer;
+}
+
+.denah-slider-counter {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--denah-ink);
+}
+
+.denah-slider-dots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 12px 12px;
+  background: var(--denah-surface);
+}
+
+.denah-dot-btn {
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  border: 1px solid var(--denah-wall);
+  background: var(--denah-soft-bg);
+  padding: 0;
+  cursor: pointer;
+}
+
+.denah-dot-btn.is-active {
+  background: var(--denah-accent);
+  border-color: var(--denah-accent);
+}
+
+.denah-panel-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.denah-panel-floor {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--denah-muted);
+}
+
+.denah-panel-title {
+  margin: 4px 0 0;
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--denah-ink);
+}
+
+.denah-status-pill {
+  font-size: 16px;
+  font-weight: 700;
+  padding: 6px 14px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.denah-status-pill.status-kosong {
+  background: var(--denah-free-soft);
+  color: var(--denah-free);
+}
+
+.denah-status-pill.status-booking {
+  background: var(--denah-booked-soft);
+  color: var(--denah-booked);
+}
+
+.denah-status-pill.status-terisi {
+  background: var(--denah-taken-soft);
+  color: var(--denah-taken);
+}
+
+.denah-unggulan-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 16px;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: var(--denah-booked-soft);
+  color: var(--denah-star);
+  width: fit-content;
+}
+
+.denah-price-row {
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--denah-ink);
+}
+
+.denah-price-row small {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--denah-muted);
+}
+
+.denah-info-list {
+  margin: 0;
+  display: grid;
+  gap: 10px;
+  border-top: 1px solid var(--denah-line);
+  padding-top: 14px;
+  font-size: 16px;
+}
+
+.denah-info-item {
+  display: grid;
+  gap: 2px;
+}
+
+.denah-info-label {
+  font-weight: 700;
+  color: var(--denah-muted);
+}
+
+.denah-info-val {
+  font-weight: 600;
+  color: var(--denah-ink);
+}
+
+.denah-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.denah-chip {
+  font-size: 16px;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: var(--denah-soft-bg);
+  border: 1px solid var(--denah-line);
+  color: var(--denah-ink);
+}
+
+.denah-booking-box {
+  background: var(--denah-booked-soft);
+  border: 1px solid var(--denah-booked);
+  border-radius: 12px;
+  padding: 14px;
+  font-size: 16px;
+  color: var(--denah-ink);
+  display: grid;
+  gap: 6px;
+}
+
+.denah-expired-alert {
+  background: var(--denah-warn-bg);
+  border: 2px solid var(--denah-warn-border);
+  border-radius: 12px;
+  padding: 14px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--denah-ink);
+}
+
+.denah-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 60px;
+  padding: 14px 20px;
+  border-radius: 12px;
+  background: var(--denah-accent);
+  color: var(--denah-surface);
+  font-size: 18px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* ===== BAGIAN KAMAR BELUM DITEMPATKAN & TAMPILAN DAFTAR ===== */
+.denah-unassigned-section,
+.denah-list-section {
+  background: var(--denah-surface);
+  border: 1px solid var(--denah-line);
+  border-radius: 16px;
+  padding: 20px;
+  display: grid;
+  gap: 16px;
+}
+
+.denah-section-heading {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--denah-ink);
+}
+
+.denah-mini-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.denah-mini-card {
+  border: 1px solid var(--denah-line);
+  border-radius: 14px;
+  padding: 16px;
+  background: var(--denah-paper);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 16px;
+}
+
+.denah-mini-thumb {
+  width: 100%;
+  height: 150px;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 1px solid var(--denah-line);
+}
+
+.denah-mini-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 60px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: var(--denah-accent);
+  color: var(--denah-surface);
+  font-size: 16px;
+  font-weight: 700;
+  text-decoration: none;
+  margin-top: auto;
+}
+
+/* Fokus keyboard yang jelas */
+.denah-tab-btn:focus-visible,
+.denah-mode-btn:focus-visible,
+.denah-toggle-check:focus-within,
+.denah-room-group:focus-visible,
+.denah-slider-btn:focus-visible,
+.denah-dot-btn:focus-visible,
+.denah-action-btn:focus-visible,
+.denah-mini-btn:focus-visible {
+  outline: 3px solid var(--denah-accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .denah-wrapper * {
+    scroll-behavior: auto !important;
+    transition: none !important;
+  }
+}

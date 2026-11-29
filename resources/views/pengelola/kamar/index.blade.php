@@ -1,17 +1,27 @@
 @extends('layouts.panel.main')
 
-{{-- 
-  NAMA FILE: index.blade.php (Modul Kamar - DITAMBAHKAN TAHAP 5A & TAHAP 9A)
-  FUNGSI: Menampilkan daftar 15 kamar dalam bentuk grid beserta banner sinkronisasi status bila diperlukan.
-  CARA MENGUBAH: Ubah struktur HTML grid, banner peringatan, atau card di bawah ini.
+{{--
+  NAMA FILE: index.blade.php (Modul Kamar - DITAMBAHKAN TAHAP 9A & REVISI KAMAR 2)
+  FUNGSI: Menampilkan halaman Denah dan Data Kamar dengan banner sinkronisasi status serta komponen denah interaktif.
+  CARA MENGUBAH: Ubah susunan bagian atau gaya CSS di public/css/denah-kamar.css dan perilaku di public/js/denah-kamar.js.
 --}}
 
-@section('title', 'Kelola Kamar - Kos Azelia')
+@section('title', 'Denah dan Data Kamar - Kos Azelia')
+
+@section('styles')
+    {{-- DITAMBAHKAN REVISI KAMAR 2: Muat stylesheet denah interaktif --}}
+    <link rel="stylesheet" href="{{ asset('css/denah-kamar.css') }}">
+@endsection
 
 @section('content')
 {{-- ===== BAGIAN: HEADER DAN TOMBOL TAMBAH ===== --}}
 <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
-    <h2 class="fw-bold mb-0">Data 15 Kamar Kos</h2>
+    <div>
+        <h2 class="fw-bold mb-1">Denah dan Data Kamar</h2>
+        <p id="denahSummary" class="text-muted fs-5 mb-0 fw-semibold">
+            {{ $kamars->where('status_tampil', 'kosong')->count() }} dari {{ $kamars->count() }} kamar kosong · {{ $kamars->where('status_tampil', 'booking')->count() }} dibooking
+        </p>
+    </div>
     <a href="{{ route('pengelola.kamar.create') }}" class="btn btn-primary rounded-pill px-4 py-3 fw-bold fs-5">Tambah Kamar</a>
 </div>
 
@@ -27,50 +37,23 @@
     </div>
 @endif
 
-{{-- ===== BAGIAN: GRID 15 KAMAR ===== --}}
-<div class="row g-4">
-    @foreach($kamars as $k)
-        <div class="col-md-4 col-sm-6">
-            <div class="card border-0 shadow-sm rounded-4 overflow-hidden h-100 {{ $k->status === 'terisi' ? 'bg-white' : 'bg-light border border-2 border-primary' }}">
-                
-                {{-- DITAMBAHKAN TAHAP 5A: Thumbnail Foto Sampul & Badge Unggulan --}}
-                <div class="position-relative" style="height: 180px;">
-                    <img src="{{ $k->sampul_url }}" alt="Kamar {{ $k->nomor_kamar }}" class="w-100 h-100 object-fit-cover">
-                    
-                    @if($k->unggulan)
-                        <span class="badge bg-warning text-dark position-absolute top-0 start-0 m-3 fs-6 px-3 py-2 shadow-sm">⭐ Unggulan</span>
-                    @endif
+{{-- ===== BAGIAN: KOMPONEN DENAH INTERAKTIF ===== --}}
+@include('pengelola.kamar.partials.denah', ['mode' => 'pengelola'])
 
-                    @if($k->status === 'terisi')
-                        <span class="badge bg-danger position-absolute top-0 end-0 m-3 fs-6 px-3 py-2">Terisi</span>
-                    @else
-                        <span class="badge bg-success position-absolute top-0 end-0 m-3 fs-6 px-3 py-2">Kosong</span>
-                    @endif
-                </div>
+{{-- ===== BAGIAN: PAYLOAD DATA JSON DENAH ===== --}}
+@php
+    $payloadDenah = [
+        'viewbox' => $viewboxDenah ?? '0 0 560 670',
+        'layout' => $layoutDenah ?? [],
+        'lantai' => $infoLantaiDenah ?? [],
+        'kamars' => $dataKamarDenah ?? [],
+        'pilihId' => $pilihId ?? null,
+    ];
+@endphp
+<script id="data-denah" type="application/json">{!! json_encode($payloadDenah, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
+@endsection
 
-                <div class="p-4 d-flex flex-column flex-grow-1">
-                    <div class="d-flex justify-content-between align-items-center mb-2">
-                        <h3 class="fw-bold text-primary mb-0">Kamar {{ $k->nomor_kamar }}</h3>
-                    </div>
-
-                    <p class="fs-4 fw-bold text-dark mb-2">Rp{{ number_format($k->tarif, 0, ',', '.') }} /bln</p>
-
-                    @if($k->status === 'terisi' && $k->penghuniAktif)
-                        <p class="text-muted fs-5 mb-3">Penghuni: <strong>{{ $k->penghuniAktif->nama_lengkap }}</strong></p>
-                    @else
-                        <p class="text-muted fs-5 mb-3">Kamar Siap Ditempati</p>
-                    @endif
-
-                    @if($k->deskripsi)
-                        <p class="text-muted small mb-3 text-truncate">{{ $k->deskripsi }}</p>
-                    @endif
-
-                    <div class="mt-auto pt-2">
-                        <a href="{{ route('pengelola.kamar.edit', $k->id) }}" class="btn btn-outline-primary btn-lg w-100 rounded-pill fs-5">Ubah Data Kamar</a>
-                    </div>
-                </div>
-            </div>
-        </div>
-    @endforeach
-</div>
+@section('scripts')
+    {{-- DITAMBAHKAN REVISI KAMAR 2: Muat skrip denah interaktif --}}
+    <script src="{{ asset('js/denah-kamar.js') }}"></script>
 @endsection
