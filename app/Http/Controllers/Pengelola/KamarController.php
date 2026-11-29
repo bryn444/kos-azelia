@@ -1,9 +1,9 @@
 <?php
 /**
- * NAMA FILE: KamarController.php (DIPERBARUI TAHAP 5A, TAHAP 8, TAHAP 9A & TAHAP 9B)
- * FUNGSI: Mengelola CRUD kamar, foto, sinkronisasi status, validasi tarif, hapus kamar, dan log aktivitas.
+ * NAMA FILE: KamarController.php (DIPERBARUI TAHAP 5A, TAHAP 8, TAHAP 9A, TAHAP 9B & REVISI KAMAR 1)
+ * FUNGSI: Mengelola CRUD kamar, penempatan denah, fasilitas, status booking, foto, dan log aktivitas.
  * HALAMAN: Panel Pengelola - Modul Kamar.
- * CARA MENGUBAH: Sesuaikan batas aturan pada config/kos.php bagian 'aturan'.
+ * CARA MENGUBAH: Sesuaikan batas aturan pada config/kos.php dan config/denah.php.
  */
 
 namespace App\Http\Controllers\Pengelola;
@@ -12,14 +12,16 @@ use App\Http\Controllers\Controller;
 use App\Models\Kamar;
 use App\Models\KamarFoto;
 use App\Services\LogAktivitasService;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 
 class KamarController extends Controller
 {
     /**
-     * Menampilkan daftar 15 kamar beserta informasi ketidaksesuaian status bila ada.
+     * Menampilkan daftar kamar beserta informasi ketidaksesuaian status bila ada.
      * Alasan: Pengelola dapat melihat status kamar dan segera memperbaiki bila tidak sesuai penghuni aktif.
      */
     public function index()
@@ -34,43 +36,138 @@ class KamarController extends Controller
     }
 
     /**
-     * Menampilkan form tambah kamar baru.
-     * Alasan: Menyediakan halaman tambah kamar dengan batas tarif dari konfigurasi.
+     * Menampilkan form tambah kamar baru beserta opsi denah, fasilitas, dan aturan booking.
+     * Alasan: Menyediakan halaman tambah kamar dengan batas tarif dan slot denah yang masih bebas.
      */
     public function create()
     {
         $tarifMin = (int) config('kos.aturan.tarif_min', 100000);
         $tarifMaks = (int) config('kos.aturan.tarif_maks', 5000000);
 
-        return view('pengelola.kamar.create', compact('tarifMin', 'tarifMaks'));
+        // DITAMBAHKAN REVISI KAMAR 1: Data slot bebas per lantai, fasilitas pilihan, dan aturan booking
+        $slotTersediaPerLantai = [
+            1 => Kamar::slotTersedia(1),
+            2 => Kamar::slotTersedia(2),
+        ];
+        $fasilitasPilihan = config('denah.fasilitas_pilihan', []);
+        $bookingBawaanHari = (int) config('denah.booking.bawaan_hari', 7);
+        $bookingMaksHari = (int) config('denah.booking.maks_hari', 60);
+
+        return view('pengelola.kamar.create', compact(
+            'tarifMin',
+            'tarifMaks',
+            'slotTersediaPerLantai',
+            'fasilitasPilihan',
+            'bookingBawaanHari',
+            'bookingMaksHari'
+        ));
     }
 
     /**
-     * Menyimpan data kamar baru; status awal selalu 'kosong' dan tarif divalidasi sesuai rentang.
-     * Alasan: Mencegah input tarif tidak wajar dan mencegah pengubahan status kamar secara manual.
+     * Menyimpan data kamar baru; status awal selalu 'kosong' dan tarif/denah/booking divalidasi di server.
+     * Alasan: Mencegah input tarif tidak wajar, slot denah ganda, fasilitas berlebih, atau booking tidak valid.
      */
     public function store(Request $request)
     {
         $tarifMin = (int) config('kos.aturan.tarif_min', 100000);
         $tarifMaks = (int) config('kos.aturan.tarif_maks', 5000000);
+        $bookingMaksHari = (int) config('denah.booking.maks_hari', 60);
+        $semuaSlotValid = $this->semuaSlotDenahValid();
+        $hariIni = Carbon::today()->toDateString();
+        $batasMaksBooking = Carbon::today()->addDays($bookingMaksHari)->toDateString();
 
         $validated = $request->validate([
             'nomor_kamar' => 'required|string|unique:kamar,nomor_kamar|max:10',
+            // DITAMBAHKAN REVISI KAMAR 1: Validasi lantai, slot denah, ukuran, fasilitas, dan booking
+            'lantai_denah' => 'nullable|in:1,2',
+            'denah_slot' => [
+                'nullable',
+                'string',
+                'max:10',
+                Rule::in($semuaSlotValid),
+                'unique:kamar,denah_slot',
+            ],
             'tarif' => "required|integer|min:{$tarifMin}|max:{$tarifMaks}",
             'deskripsi' => 'nullable|string|max:300',
+            'ukuran' => 'nullable|string|max:30',
+            'fasilitas_pilihan' => 'nullable|array',
+            'fasilitas_pilihan.*' => 'string|max:40',
+            'fasilitas_lain' => 'nullable|string|max:500',
+            'booking_aktif' => 'nullable|boolean',
+            'booking_sampai' => "nullable|date|after_or_equal:{$hariIni}|before_or_equal:{$batasMaksBooking}",
+            'booking_catatan' => 'nullable|string|max:150',
             'unggulan' => 'nullable|boolean',
             'fotos.*' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ], [
             'nomor_kamar.required' => 'Nomor kamar wajib diisi.',
             'nomor_kamar.unique' => 'Nomor kamar sudah terdaftar.',
+            'lantai_denah.in' => 'Pilihan lantai denah tidak valid.',
+            'denah_slot.in' => 'Posisi slot denah yang dipilih tidak tersedia di konfigurasi denah.',
+            'denah_slot.unique' => 'Posisi slot denah tersebut sudah dipakai kamar lain.',
             'tarif.required' => 'Tarif sewa wajib diisi.',
             'tarif.integer' => 'Tarif sewa harus berupa bilangan bulat.',
             'tarif.min' => 'Tarif sewa minimal Rp' . number_format($tarifMin, 0, ',', '.') . '.',
             'tarif.max' => 'Tarif sewa maksimal Rp' . number_format($tarifMaks, 0, ',', '.') . '.',
             'deskripsi.max' => 'Deskripsi maksimal 300 karakter.',
+            'ukuran.max' => 'Ukuran kamar maksimal 30 karakter.',
+            'booking_sampai.date' => 'Tanggal batas booking tidak valid.',
+            'booking_sampai.after_or_equal' => 'Tanggal batas booking minimal hari ini.',
+            'booking_sampai.before_or_equal' => "Tanggal batas booking maksimal {$bookingMaksHari} hari dari hari ini.",
+            'booking_catatan.max' => 'Catatan booking maksimal 150 karakter.',
             'fotos.*.image' => 'File yang diunggah harus berupa gambar.',
             'fotos.*.max' => 'Setiap foto maksimal berukuran 2 MB.',
         ]);
+
+        // DITAMBAHKAN REVISI KAMAR 1: Validasi kecocokan lantai dan slot denah di server
+        $lantaiDipilih = $request->input('lantai_denah');
+        $slotDipilih = $validated['denah_slot'] ?? null;
+        if (!empty($lantaiDipilih) && empty($slotDipilih)) {
+            return back()->withInput()->withErrors([
+                'denah_slot' => 'Pilih posisi kamar di denah untuk Lantai ' . $lantaiDipilih . ', atau pilih "Belum ditempatkan di denah".',
+            ]);
+        }
+        if (!empty($slotDipilih)) {
+            if (empty($lantaiDipilih)) {
+                return back()->withInput()->withErrors([
+                    'lantai_denah' => 'Pilih lantai denah yang sesuai dengan posisi kamar.',
+                ]);
+            }
+            $slotDiLantai = array_keys(config("denah.layout.{$lantaiDipilih}.rooms", []));
+            if (!in_array($slotDipilih, $slotDiLantai, true)) {
+                return back()->withInput()->withErrors([
+                    'denah_slot' => "Posisi {$slotDipilih} tidak berada di Lantai {$lantaiDipilih}.",
+                ]);
+            }
+        } else {
+            $slotDipilih = null;
+        }
+
+        // DITAMBAHKAN REVISI KAMAR 1: Gabungkan & validasi batas fasilitas (maks 12 item, maks 40 karakter/item)
+        $hasilFasilitas = $this->prosesFasilitasInput(
+            $request->input('fasilitas_pilihan', []),
+            $request->input('fasilitas_lain')
+        );
+        if ($hasilFasilitas['error'] !== null) {
+            return back()->withInput()->withErrors([
+                'fasilitas_lain' => $hasilFasilitas['error'],
+            ]);
+        }
+
+        // DITAMBAHKAN REVISI KAMAR 1: Validasi aturan status booking
+        $bookingAktif = $request->boolean('booking_aktif');
+        $bookingSampai = null;
+        $bookingCatatan = null;
+        if ($bookingAktif) {
+            if (empty($validated['booking_sampai'])) {
+                return back()->withInput()->withErrors([
+                    'booking_sampai' => 'Tanggal batas booking wajib diisi saat status booking diaktifkan.',
+                ]);
+            }
+            $bookingSampai = $validated['booking_sampai'];
+            $bookingCatatan = isset($validated['booking_catatan']) && trim($validated['booking_catatan']) !== ''
+                ? trim($validated['booking_catatan'])
+                : null;
+        }
 
         $isUnggulan = $request->has('unggulan') && $request->input('unggulan') == '1';
         $uploadedFiles = $request->file('fotos', []);
@@ -92,12 +189,28 @@ class KamarController extends Controller
 
         $kamarBaru = null;
 
-        DB::transaction(function () use ($validated, $isUnggulan, $uploadedFiles, &$kamarBaru) {
+        DB::transaction(function () use (
+            $validated,
+            $slotDipilih,
+            $hasilFasilitas,
+            $bookingAktif,
+            $bookingSampai,
+            $bookingCatatan,
+            $isUnggulan,
+            $uploadedFiles,
+            &$kamarBaru
+        ) {
             $kamar = Kamar::create([
                 'nomor_kamar' => $validated['nomor_kamar'],
+                'denah_slot' => $slotDipilih,
                 'tarif' => (int) $validated['tarif'],
                 'status' => 'kosong',
+                'booking_aktif' => $bookingAktif,
+                'booking_sampai' => $bookingSampai,
+                'booking_catatan' => $bookingCatatan,
                 'deskripsi' => $validated['deskripsi'] ?? null,
+                'fasilitas' => $hasilFasilitas['items'],
+                'ukuran' => isset($validated['ukuran']) && trim($validated['ukuran']) !== '' ? trim($validated['ukuran']) : null,
                 'unggulan' => $isUnggulan,
             ]);
 
@@ -129,8 +242,8 @@ class KamarController extends Controller
     }
 
     /**
-     * Menampilkan form ubah kamar beserta galeri foto dan batas tarif.
-     * Alasan: Pengelola dapat mengubah detail kamar dan foto dengan panduan batas tarif.
+     * Menampilkan form ubah kamar beserta galeri foto, batas tarif, denah, fasilitas, dan status booking.
+     * Alasan: Pengelola dapat mengubah detail kamar dengan slot bebas dan aturan booking yang aman.
      */
     public function edit(Kamar $kamar)
     {
@@ -139,35 +252,139 @@ class KamarController extends Controller
         $tarifMaks = (int) config('kos.aturan.tarif_maks', 5000000);
         $tarifUbahPersen = (float) config('kos.aturan.tarif_ubah_persen', 30);
 
-        return view('pengelola.kamar.edit', compact('kamar', 'tarifMin', 'tarifMaks', 'tarifUbahPersen'));
+        // DITAMBAHKAN REVISI KAMAR 1: Data slot bebas (slot kamar ini tetap ikut), fasilitas pilihan, dan aturan booking
+        $slotTersediaPerLantai = [
+            1 => Kamar::slotTersedia(1, $kamar->id),
+            2 => Kamar::slotTersedia(2, $kamar->id),
+        ];
+        $fasilitasPilihan = config('denah.fasilitas_pilihan', []);
+        $bookingBawaanHari = (int) config('denah.booking.bawaan_hari', 7);
+        $bookingMaksHari = (int) config('denah.booking.maks_hari', 60);
+
+        return view('pengelola.kamar.edit', compact(
+            'kamar',
+            'tarifMin',
+            'tarifMaks',
+            'tarifUbahPersen',
+            'slotTersediaPerLantai',
+            'fasilitasPilihan',
+            'bookingBawaanHari',
+            'bookingMaksHari'
+        ));
     }
 
     /**
-     * Memperbarui data kamar (tanpa mengubah status manual) dan memvalidasi lonjakan tarif.
-     * Alasan: Mencegah salah ketik tarif besar dan menjaga konsistensi status kamar.
+     * Memperbarui data kamar (tanpa mengubah status manual) serta memvalidasi tarif, denah, fasilitas, dan booking.
+     * Alasan: Mencegah salah ketik tarif besar, tabrakan slot denah, dan booking pada kamar yang sudah dihuni.
      */
     public function update(Request $request, Kamar $kamar)
     {
         $tarifMin = (int) config('kos.aturan.tarif_min', 100000);
         $tarifMaks = (int) config('kos.aturan.tarif_maks', 5000000);
         $tarifUbahPersen = (float) config('kos.aturan.tarif_ubah_persen', 30);
+        $bookingMaksHari = (int) config('denah.booking.maks_hari', 60);
+        $semuaSlotValid = $this->semuaSlotDenahValid();
+        $hariIni = Carbon::today()->toDateString();
+        $batasMaksBooking = Carbon::today()->addDays($bookingMaksHari)->toDateString();
 
         $validated = $request->validate([
             'nomor_kamar' => 'required|string|max:10|unique:kamar,nomor_kamar,' . $kamar->id,
+            // DITAMBAHKAN REVISI KAMAR 1: Validasi lantai, slot denah, ukuran, fasilitas, dan booking
+            'lantai_denah' => 'nullable|in:1,2',
+            'denah_slot' => [
+                'nullable',
+                'string',
+                'max:10',
+                Rule::in($semuaSlotValid),
+                Rule::unique('kamar', 'denah_slot')->ignore($kamar->id),
+            ],
             'tarif' => "required|integer|min:{$tarifMin}|max:{$tarifMaks}",
             'deskripsi' => 'nullable|string|max:300',
+            'ukuran' => 'nullable|string|max:30',
+            'fasilitas_pilihan' => 'nullable|array',
+            'fasilitas_pilihan.*' => 'string|max:40',
+            'fasilitas_lain' => 'nullable|string|max:500',
+            'booking_aktif' => 'nullable|boolean',
+            'booking_sampai' => "nullable|date|after_or_equal:{$hariIni}|before_or_equal:{$batasMaksBooking}",
+            'booking_catatan' => 'nullable|string|max:150',
             'unggulan' => 'nullable|boolean',
             'yakin_tarif_berubah' => 'nullable|accepted',
             'fotos.*' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ], [
             'nomor_kamar.required' => 'Nomor kamar wajib diisi.',
+            'lantai_denah.in' => 'Pilihan lantai denah tidak valid.',
+            'denah_slot.in' => 'Posisi slot denah yang dipilih tidak tersedia di konfigurasi denah.',
+            'denah_slot.unique' => 'Posisi slot denah tersebut sudah dipakai kamar lain.',
             'tarif.required' => 'Tarif sewa wajib diisi.',
             'tarif.integer' => 'Tarif sewa harus berupa bilangan bulat.',
             'tarif.min' => 'Tarif sewa minimal Rp' . number_format($tarifMin, 0, ',', '.') . '.',
             'tarif.max' => 'Tarif sewa maksimal Rp' . number_format($tarifMaks, 0, ',', '.') . '.',
             'deskripsi.max' => 'Deskripsi maksimal 300 karakter.',
+            'ukuran.max' => 'Ukuran kamar maksimal 30 karakter.',
+            'booking_sampai.date' => 'Tanggal batas booking tidak valid.',
+            'booking_sampai.after_or_equal' => 'Tanggal batas booking minimal hari ini.',
+            'booking_sampai.before_or_equal' => "Tanggal batas booking maksimal {$bookingMaksHari} hari dari hari ini.",
+            'booking_catatan.max' => 'Catatan booking maksimal 150 karakter.',
             'fotos.*.max' => 'Setiap foto maksimal berukuran 2 MB.',
         ]);
+
+        // DITAMBAHKAN REVISI KAMAR 1: Validasi kecocokan lantai dan slot denah di server
+        $lantaiDipilih = $request->input('lantai_denah');
+        $slotDipilih = $validated['denah_slot'] ?? null;
+        if (!empty($lantaiDipilih) && empty($slotDipilih)) {
+            return back()->withInput()->withErrors([
+                'denah_slot' => 'Pilih posisi kamar di denah untuk Lantai ' . $lantaiDipilih . ', atau pilih "Belum ditempatkan di denah".',
+            ]);
+        }
+        if (!empty($slotDipilih)) {
+            if (empty($lantaiDipilih)) {
+                return back()->withInput()->withErrors([
+                    'lantai_denah' => 'Pilih lantai denah yang sesuai dengan posisi kamar.',
+                ]);
+            }
+            $slotDiLantai = array_keys(config("denah.layout.{$lantaiDipilih}.rooms", []));
+            if (!in_array($slotDipilih, $slotDiLantai, true)) {
+                return back()->withInput()->withErrors([
+                    'denah_slot' => "Posisi {$slotDipilih} tidak berada di Lantai {$lantaiDipilih}.",
+                ]);
+            }
+        } else {
+            $slotDipilih = null;
+        }
+
+        // DITAMBAHKAN REVISI KAMAR 1: Gabungkan & validasi batas fasilitas (maks 12 item, maks 40 karakter/item)
+        $hasilFasilitas = $this->prosesFasilitasInput(
+            $request->input('fasilitas_pilihan', []),
+            $request->input('fasilitas_lain')
+        );
+        if ($hasilFasilitas['error'] !== null) {
+            return back()->withInput()->withErrors([
+                'fasilitas_lain' => $hasilFasilitas['error'],
+            ]);
+        }
+
+        // DITAMBAHKAN REVISI KAMAR 1: Validasi status booking (ditolak jika kamar sedang dihuni penghuni aktif)
+        $sedangTerisi = $kamar->status === 'terisi' || $kamar->penghuniAktif()->exists();
+        $bookingAktif = $request->boolean('booking_aktif');
+        $bookingSampai = null;
+        $bookingCatatan = null;
+
+        if ($bookingAktif) {
+            if ($sedangTerisi) {
+                return back()->withInput()->withErrors([
+                    'booking_aktif' => 'Kamar yang sedang dihuni tidak dapat diatur menjadi booking.',
+                ]);
+            }
+            if (empty($validated['booking_sampai'])) {
+                return back()->withInput()->withErrors([
+                    'booking_sampai' => 'Tanggal batas booking wajib diisi saat status booking diaktifkan.',
+                ]);
+            }
+            $bookingSampai = $validated['booking_sampai'];
+            $bookingCatatan = isset($validated['booking_catatan']) && trim($validated['booking_catatan']) !== ''
+                ? trim($validated['booking_catatan'])
+                : null;
+        }
 
         $tarifLama = (int) $kamar->tarif;
         $tarifBaru = (int) $validated['tarif'];
@@ -209,11 +426,28 @@ class KamarController extends Controller
         $dataLama = $kamar->toArray();
         $jumlahFotoDitambah = count($newFiles);
 
-        DB::transaction(function () use ($kamar, $validated, $tarifBaru, $isUnggulan, $newFiles) {
+        DB::transaction(function () use (
+            $kamar,
+            $validated,
+            $slotDipilih,
+            $hasilFasilitas,
+            $bookingAktif,
+            $bookingSampai,
+            $bookingCatatan,
+            $tarifBaru,
+            $isUnggulan,
+            $newFiles
+        ) {
             $kamar->update([
                 'nomor_kamar' => $validated['nomor_kamar'],
+                'denah_slot' => $slotDipilih,
                 'tarif' => $tarifBaru,
+                'booking_aktif' => $bookingAktif,
+                'booking_sampai' => $bookingSampai,
+                'booking_catatan' => $bookingCatatan,
                 'deskripsi' => $validated['deskripsi'] ?? null,
+                'fasilitas' => $hasilFasilitas['items'],
+                'ukuran' => isset($validated['ukuran']) && trim($validated['ukuran']) !== '' ? trim($validated['ukuran']) : null,
                 'unggulan' => $isUnggulan,
             ]);
 
@@ -461,5 +695,74 @@ class KamarController extends Controller
         }
 
         return null;
+    }
+
+    /**
+     * DITAMBAHKAN REVISI KAMAR 1: Mengambil seluruh daftar kode slot yang terdaftar di config/denah.php.
+     * Alasan: Digunakan untuk validasi server agar hanya slot yang sah yang dapat disimpan.
+     */
+    private function semuaSlotDenahValid(): array
+    {
+        $semuaSlot = [];
+        foreach (config('denah.layout', []) as $dataLantai) {
+            $semuaSlot = array_merge($semuaSlot, array_keys($dataLantai['rooms'] ?? []));
+        }
+
+        return $semuaSlot;
+    }
+
+    /**
+     * DITAMBAHKAN REVISI KAMAR 1: Menggabungkan checkbox fasilitas dan teks fasilitas tambahan yang dipisah koma.
+     * Alasan: Menyimpan daftar fasilitas unik maksimal 12 item dengan panjang tiap item maksimal 40 karakter.
+     */
+    private function prosesFasilitasInput(array $pilihanCheckbox, ?string $teksTambahan): array
+    {
+        $gabungan = [];
+
+        foreach ($pilihanCheckbox as $item) {
+            $bersih = trim((string) $item);
+            if ($bersih !== '') {
+                $gabungan[] = $bersih;
+            }
+        }
+
+        if ($teksTambahan !== null && trim($teksTambahan) !== '') {
+            $pecahan = explode(',', $teksTambahan);
+            foreach ($pecahan as $bagian) {
+                $bersih = trim($bagian);
+                if ($bersih !== '') {
+                    $gabungan[] = $bersih;
+                }
+            }
+        }
+
+        // Hapus duplikat tanpa membedakan huruf besar/kecil
+        $unik = [];
+        $sudahAda = [];
+        foreach ($gabungan as $item) {
+            $kunci = mb_strtolower($item);
+            if (!isset($sudahAda[$kunci])) {
+                if (mb_strlen($item) > 40) {
+                    return [
+                        'items' => null,
+                        'error' => "Nama fasilitas \"{$item}\" melebihi batas maksimal 40 karakter.",
+                    ];
+                }
+                $sudahAda[$kunci] = true;
+                $unik[] = $item;
+            }
+        }
+
+        if (count($unik) > 12) {
+            return [
+                'items' => null,
+                'error' => 'Total fasilitas kamar maksimal 12 item.',
+            ];
+        }
+
+        return [
+            'items' => empty($unik) ? null : $unik,
+            'error' => null,
+        ];
     }
 }

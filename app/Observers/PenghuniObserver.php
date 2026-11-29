@@ -1,13 +1,14 @@
 <?php
 /**
- * NAMA FILE: PenghuniObserver.php (DITAMBAHKAN TAHAP 10)
- * FUNGSI: Mengirim notifikasi ke pemilik saat penghuni baru masuk atau ditandai keluar.
+ * NAMA FILE: PenghuniObserver.php (DITAMBAHKAN TAHAP 10 & REVISI KAMAR 1)
+ * FUNGSI: Mematikan status booking kamar saat penghuni aktif masuk, serta mengirim notifikasi ke pemilik.
  * HALAMAN: Proses latar belakang model Penghuni.
- * CARA MENGUBAH: Sesuaikan kondisi pemicu notifikasi pada method created() dan updated().
+ * CARA MENGUBAH: Sesuaikan kondisi pemicu pada method created() dan updated().
  */
 
 namespace App\Observers;
 
+use App\Models\Kamar;
 use App\Models\Pengguna;
 use App\Models\Penghuni;
 use App\Notifications\PenghuniKeluar;
@@ -18,11 +19,25 @@ use Throwable;
 class PenghuniObserver
 {
     /**
-     * Mengirim notifikasi PenghuniMasuk saat data penghuni baru dibuat.
-     * Alasan: Pemilik mengetahui saat kamar terisi penghuni baru.
+     * Mematikan status booking kamar jika penghuni baru berstatus aktif dibuat,
+     * lalu mengirim notifikasi PenghuniMasuk ke pemilik.
+     * Alasan: Kamar yang sudah terisi tidak boleh lagi berstatus booking, dan pencatatan penghuni tidak boleh gagal.
      */
     public function created(Penghuni $penghuni): void
     {
+        // DITAMBAHKAN REVISI KAMAR 1: Matikan booking kamar saat penghuni aktif masuk (dibungkus try-catch)
+        if ($penghuni->status === 'aktif' && !empty($penghuni->kamar_id)) {
+            try {
+                Kamar::where('id', $penghuni->kamar_id)->update([
+                    'booking_aktif' => false,
+                    'booking_sampai' => null,
+                    'booking_catatan' => null,
+                ]);
+            } catch (Throwable $e) {
+                report($e);
+            }
+        }
+
         if (app()->runningInConsole()) {
             return;
         }
