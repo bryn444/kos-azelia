@@ -1,6 +1,6 @@
 <?php
 /**
- * NAMA FILE: PembayaranController.php (DIPERBARUI TAHAP 9A)
+ * NAMA FILE: PembayaranController.php (DIPERBARUI TAHAP 9A & PERBAIKAN TANGGAL/RUTE)
  * FUNGSI: Mengelola pencatatan pembayaran tunai dengan konfirmasi detail, validasi ketat, dan anti-ganda.
  * HALAMAN: Panel Pengelola - Modul Pembayaran.
  * CARA MENGUBAH: Sesuaikan batas hari pembayaran lama pada config/kos.php bagian 'aturan'.
@@ -45,11 +45,11 @@ class PembayaranController extends Controller
 
         $penghuni = Penghuni::with('kamar')->findOrFail($request->penghuni_id);
 
-        $tanggalMasuk = Carbon::parse($penghuni->tanggal_masuk)->startOfDay();
-        $today = Carbon::today();
+        $tanggalMasuk = Carbon::parse($penghuni->tanggal_masuk, 'Asia/Jakarta')->startOfDay();
+        $today = Carbon::today('Asia/Jakarta');
         $periodeKe = max(1, (int) ceil($tanggalMasuk->diffInDays($today) / 30));
 
-        $jatuhTempo = Carbon::parse($service->hitungJatuhTempo($penghuni->tanggal_masuk, $periodeKe))->startOfDay();
+        $jatuhTempo = Carbon::parse($service->hitungJatuhTempo($penghuni->tanggal_masuk, $periodeKe), 'Asia/Jakarta')->startOfDay();
         $awalPeriode = $jatuhTempo->copy()->subDays(30);
         $rentangPeriode = 'Bulan ke-' . $periodeKe . ': ' . $awalPeriode->format('d M') . ' sampai ' . $jatuhTempo->format('d M');
 
@@ -101,7 +101,7 @@ class PembayaranController extends Controller
     public function store(Request $request)
     {
         $bayarLamaHari = (int) config('kos.aturan.bayar_lama_hari', 30);
-        $today = Carbon::today();
+        $today = Carbon::today('Asia/Jakarta');
 
         $validated = $request->validate([
             'penghuni_id' => 'required|exists:penghuni,id',
@@ -152,8 +152,8 @@ class PembayaranController extends Controller
         }
 
         // DITAMBAHKAN TAHAP 9A: Jika tanggal bayar lebih lama dari batas hari, wajib centang konfirmasi
-        $tglBayar = Carbon::parse($validated['tanggal_bayar'])->startOfDay();
-        $selisihHariLalu = $tglBayar->diffInDays($today);
+        $tglBayar = Carbon::parse($validated['tanggal_bayar'], 'Asia/Jakarta')->startOfDay();
+        $selisihHariLalu = $tglBayar->isBefore($today) ? $tglBayar->diffInDays($today) : 0;
         if ($selisihHariLalu > $bayarLamaHari && !$request->boolean('konfirmasi_tanggal_lama')) {
             return back()
                 ->withInput()
@@ -228,7 +228,7 @@ class PembayaranController extends Controller
         ]);
 
         $pembayaran->update([
-            'dibatalkan_pada' => Carbon::now(),
+            'dibatalkan_pada' => Carbon::now('Asia/Jakarta'),
             'alasan_batal' => $request->alasan_batal,
         ]);
 

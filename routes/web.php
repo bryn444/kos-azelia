@@ -86,6 +86,9 @@ Route::middleware(['auth', 'wajibGantiPassword', 'isPengelola'])->prefix('pengel
 
     // Modul Pembayaran
     Route::get('/pembayaran', [PembayaranController::class, 'index'])->name('pembayaran');
+    Route::get('/pembayaran/konfirmasi', function () {
+        return redirect()->route('pengelola.pembayaran');
+    });
     Route::post('/pembayaran/konfirmasi', [PembayaranController::class, 'konfirmasi'])->name('pembayaran.konfirmasi');
     Route::post('/pembayaran/simpan', [PembayaranController::class, 'store'])->name('pembayaran.store');
     Route::get('/pembayaran/riwayat/{penghuni}', [PembayaranController::class, 'riwayat'])->name('pembayaran.riwayat');
@@ -122,13 +125,15 @@ Route::middleware(['auth', 'wajibGantiPassword', 'isPemilik'])->prefix('pemilik'
     Route::get('/riwayat-pembayaran', [RiwayatController::class, 'pembayaran'])->name('riwayat_pembayaran');
     Route::get('/riwayat-tambahan-waktu', [RiwayatController::class, 'riwayatTambahanWaktu'])->name('riwayat_tambahan_waktu');
     Route::get('/lainnya', [LainnyaController::class, 'index'])->name('lainnya');
-// DITAMBAHKAN TAHAP 10: Rute Notifikasi untuk Pemilik
+
+    // DITAMBAHKAN TAHAP 10: Rute Notifikasi untuk Pemilik
     Route::get('/notifikasi', [\App\Http\Controllers\Pemilik\NotifikasiController::class, 'index'])->name('notifikasi');
     Route::get('/notifikasi/{id}/buka', [\App\Http\Controllers\Pemilik\NotifikasiController::class, 'buka'])->name('notifikasi.buka');
     Route::post('/notifikasi/baca-semua', [\App\Http\Controllers\Pemilik\NotifikasiController::class, 'bacaSemua'])->name('notifikasi.baca_semua');
     Route::get('/notifikasi/hitung', [\App\Http\Controllers\Pemilik\NotifikasiController::class, 'hitung'])->name('notifikasi.hitung');
     Route::get('/notifikasi/pengaturan', [\App\Http\Controllers\Pemilik\NotifikasiController::class, 'pengaturan'])->name('notifikasi.pengaturan');
     Route::post('/notifikasi/pengaturan', [\App\Http\Controllers\Pemilik\NotifikasiController::class, 'simpanPengaturan'])->name('notifikasi.pengaturan.simpan');
+
     // Modul Tampilan Latar Pemilik
     Route::get('/tampilan', [TampilanController::class, 'index'])->name('tampilan');
     Route::post('/tampilan/simpan', [TampilanController::class, 'simpan'])->name('tampilan.simpan');
