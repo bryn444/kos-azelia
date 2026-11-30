@@ -1,8 +1,11 @@
 <?php
 /**
- * NAMA FILE: bootstrap/app.php (DIPERBARUI TAHAP 9B)
- * FUNGSI: Mendaftarkan alias middleware dan middleware grup panel pada Laravel 13.
- * CARA MENGUBAH: Tambahkan alias middleware baru di bagian withMiddleware.
+ * NAMA FILE: bootstrap/app.php (DIPERBARUI: trustProxies dikembalikan)
+ * FUNGSI: Mendaftarkan alias middleware dan mempercayai proxy (ngrok) pada Laravel 13.
+ * CARA MENGUBAH: Tambahkan alias middleware baru di bagian $middleware->alias([...]).
+ *
+ * PENTING: baris trustProxies JANGAN dihapus. Tanpa baris itu, di belakang ngrok
+ * alamat CSS dan JS dibuat berawalan http:// sehingga diblokir browser (tampilan polos).
  */
 
 use App\Http\Middleware\IsPemilik;
@@ -20,6 +23,11 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
+        // Percayai proxy (ngrok) supaya Laravel tahu pengunjung memakai HTTPS,
+        // sehingga asset() dan route() menghasilkan alamat https://.
+        // Untuk demo ngrok cukup '*'. Saat hosting sungguhan, ganti dengan IP proxy server.
+        $middleware->trustProxies(at: '*');
+
         $middleware->alias([
             'isPengelola' => IsPengelola::class,
             'isPemilik' => IsPemilik::class,
