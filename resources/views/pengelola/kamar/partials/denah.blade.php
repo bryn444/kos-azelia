@@ -1,15 +1,17 @@
 {{--
-  NAMA FILE: resources/views/pengelola/kamar/partials/denah.blade.php (DITAMBAHKAN REVISI KAMAR 2)
+  NAMA FILE: resources/views/pengelola/kamar/partials/denah.blade.php (DITAMBAHKAN REVISI KAMAR 2 & REVISI KAMAR 3)
   FUNGSI: Menyediakan kerangka HTML denah interaktif, panel detail kamar, bagian kamar belum dipetakan, dan mode daftar.
-  HALAMAN: Panel Pengelola - Modul Kamar (dapat dipakai ulang dengan parameter $mode).
+  HALAMAN: Panel Pengelola - Modul Kamar dan Halaman Publik Calon Penghuni (parameter $mode: 'pengelola' | 'publik').
   CARA MENGUBAH: Ubah struktur kerangka HTML di bawah ini sesuai kebutuhan tampilan.
 --}}
 
 @php
-    $modeAktif = $mode ?? 'pengelola';
+    // DITAMBAHKAN REVISI KAMAR 3: Menentukan mode tampilan ('pengelola' sebagai bawaan atau 'publik')
+    $modeAktif = ($mode ?? 'pengelola') === 'publik' ? 'publik' : 'pengelola';
+    $kelasPembungkusMode = $modeAktif === 'publik' ? ' denah--publik' : '';
 @endphp
 
-<div id="denahApp" class="denah-wrapper" data-mode="{{ $modeAktif }}">
+<div id="denahApp" class="denah-wrapper{{ $kelasPembungkusMode }}" data-mode="{{ $modeAktif }}">
     {{-- ===== BAGIAN: KONTROL LANTAI, SOROT KOSONG & MODE TAMPILAN ===== --}}
     <div class="denah-toolbar">
         <div class="denah-toolbar-group">
@@ -30,10 +32,13 @@
             </label>
         </div>
 
-        <div class="denah-mode-switch" role="group" aria-label="Pilihan mode tampilan">
-            <button type="button" id="denahModeBtnDenah" class="denah-mode-btn is-active">Denah</button>
-            <button type="button" id="denahModeBtnDaftar" class="denah-mode-btn">Daftar</button>
-        </div>
+        {{-- DITAMBAHKAN REVISI KAMAR 3: Tombol switch Denah/Daftar hanya ditampilkan di mode pengelola --}}
+        @if ($modeAktif === 'pengelola')
+            <div class="denah-mode-switch" role="group" aria-label="Pilihan mode tampilan">
+                <button type="button" id="denahModeBtnDenah" class="denah-mode-btn is-active">Denah</button>
+                <button type="button" id="denahModeBtnDaftar" class="denah-mode-btn">Daftar</button>
+            </div>
+        @endif
     </div>
 
     {{-- ===== BAGIAN: AREA DENAH SVG & PANEL DETAIL KAMAR ===== --}}

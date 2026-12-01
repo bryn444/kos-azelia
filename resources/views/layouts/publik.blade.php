@@ -1,4 +1,4 @@
-{{-- 
+{{--
   NAMA FILE: resources/views/layouts/publik.blade.php
   FUNGSI: Kerangka utama tata letak halaman publik (Navbar putih & Footer gelap).
   HALAMAN: Seluruh halaman publik calon penghuni.
@@ -25,6 +25,7 @@
             }
         </style>
     @endif
+    {{-- DITAMBAHKAN REVISI KAMAR 3: Slot @yield('styles') dipakai halaman anak untuk memuat CSS tambahan seperti denah-kamar.css --}}
     @yield('styles')
 </head>
 <body class="{{ $sedangPratinjau ? 'mode-pratinjau-latar' : '' }}">
@@ -79,6 +80,7 @@
     </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    {{-- DITAMBAHKAN REVISI KAMAR 3: Slot @yield('scripts') dipakai halaman anak untuk memuat JS tambahan seperti denah-kamar.js --}}
     @yield('scripts')
     @if ($sedangPratinjau)
         {{-- DITAMBAHKAN TAHAP 6B: Skrip sinkronisasi kanvas & tinggi halaman dengan editor pengelola --}}

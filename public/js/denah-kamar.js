@@ -1,16 +1,20 @@
 /**
- * NAMA FILE: public/js/denah-kamar.js (DITAMBAHKAN REVISI KAMAR 2)
- * FUNGSI: Menggambar denah SVG interaktif, panel detail kamar, slider foto manual, dan mode daftar.
- * HALAMAN: Panel Pengelola - Modul Kamar.
+ * NAMA FILE: public/js/denah-kamar.js (DITAMBAHKAN REVISI KAMAR 2 & REVISI KAMAR 3)
+ * FUNGSI: Menggambar denah SVG interaktif, panel detail kamar, slider foto manual, dan aksi kamar.
+ * HALAMAN: Panel Pengelola - Modul Kamar dan Halaman Publik Calon Penghuni.
  * CARA MENGUBAH: Sesuaikan konstanta pada bagian "UBAH DI SINI" di bagian paling atas file.
  */
 
 /* ===== UBAH DI SINI ===== */
-const DENAH_UKURAN_KODE_KAMAR = 22;     // Ukuran font kode kamar di SVG (satuan SVG)
-const DENAH_UKURAN_STATUS_KAMAR = 12.5; // Ukuran font teks status di SVG (satuan SVG)
-const DENAH_UKURAN_LABEL_AREA = 13.5;   // Ukuran font label area/ruangan di SVG (satuan SVG)
-const DENAH_LEBAR_MINIMAL = 340;        // Lebar minimal denah (px)
-const DENAH_TITIK_PINDAH_HP = 860;      // Batas lebar layar (px) tata letak bertumpuk HP
+const DENAH_UKURAN_KODE_KAMAR = 22;          // Ukuran font kode kamar di SVG desktop (satuan SVG)
+const DENAH_UKURAN_STATUS_KAMAR = 13;        // Ukuran font teks status di SVG desktop (satuan SVG)
+const DENAH_UKURAN_LABEL_AREA = 13.5;        // Ukuran font label area/ruangan di SVG desktop (satuan SVG)
+const DENAH_HP_UKURAN_KODE_MIN = 15;         // Ukuran font kode kamar minimal di layar HP (terbaca >= 13px pada 360px)
+const DENAH_HP_UKURAN_STATUS_MIN = 13;       // Ukuran font status minimal di layar HP (terbaca >= 13px pada 360px)
+const DENAH_HP_UKURAN_LABEL_MIN = 13;        // Ukuran font label area minimal di layar HP
+const DENAH_LEBAR_MINIMAL = 340;             // Lebar minimal denah pada mode pengelola (px)
+const DENAH_TITIK_PINDAH_HP = 860;           // Batas lebar layar (px) tata letak bertumpuk HP
+const DENAH_TINGGI_TOMBOL_AKSI_MIN = 56;     // Tinggi minimal tombol aksi utama (px)
 /* ===== AKHIR UBAH DI SINI ===== */
 
 (function () {
@@ -47,7 +51,7 @@ const DENAH_TITIK_PINDAH_HP = 860;      // Batas lebar layar (px) tata letak ber
 
   /**
    * Memformat angka menjadi format Rupiah Indonesia.
-   * Alasan: Menampilkan tarif kamar dengan format yang mudah dibaca pengelola.
+   * Alasan: Menampilkan tarif kamar dengan format yang mudah dibaca pengguna.
    */
   function formatRupiah(nilai) {
     const angka = parseInt(nilai, 10);
@@ -68,10 +72,25 @@ const DENAH_TITIK_PINDAH_HP = 860;      // Batas lebar layar (px) tata letak ber
   }
 
   /**
+   * Menghitung ukuran font SVG sesuai lebar layar agar teks tetap terbaca di layar HP 360px.
+   * Alasan: Menjaga keterbacaan minimal 13px saat SVG menyusut mengikuti lebar layar HP.
+   */
+  function ukuranFontSvgResponsif(ukuranDesktop, ukuranMinimalHp) {
+    const lebarLayar = window.innerWidth || document.documentElement.clientWidth || 1024;
+    if (lebarLayar > DENAH_TITIK_PINDAH_HP) {
+      return ukuranDesktop;
+    }
+    // Rasio perkiraan lebar viewBox 560 terhadap lebar layar HP
+    const skala = Math.min(1, Math.max(0.55, lebarLayar / 560));
+    const hasil = ukuranDesktop * skala;
+    return Math.max(ukuranMinimalHp, Number(hasil.toFixed(1)));
+  }
+
+  /**
    * Menggambar kotak tangga beserta anak tangganya di dalam SVG.
    * Alasan: Menampilkan elemen tangga sesuai koordinat pada config/denah.php.
    */
-  function gambarTangga(svg, tangga) {
+  function gambarTangga(svg, tangga, ukuranLabel) {
     buatElemenSvg('rect', {
       x: tangga.x,
       y: tangga.y,
@@ -103,9 +122,10 @@ const DENAH_TITIK_PINDAH_HP = 860;      // Batas lebar layar (px) tata letak ber
     }
 
     if (tangga.label) {
-      buatTeksSvg(svg, tangga.lx, tangga.ly, tangga.label, 'denah-area-label', {
+      const t = buatTeksSvg(svg, tangga.lx, tangga.ly, tangga.label, 'denah-area-label', {
         'text-anchor': 'middle',
       });
+      t.style.fontSize = ukuranLabel + 'px';
     }
   }
 
@@ -129,9 +149,15 @@ const DENAH_TITIK_PINDAH_HP = 860;      // Batas lebar layar (px) tata letak ber
   }
 
   document.addEventListener('DOMContentLoaded', function () {
-    const skripData = document.getElementById('data-denah');
     const wadahDenah = document.getElementById('denahApp');
-    if (!skripData || !wadahDenah) {
+    if (!wadahDenah) {
+      return;
+    }
+
+    // DITAMBAHKAN REVISI KAMAR 3: Mode ditentukan dari atribut data-mode pada elemen akar yang di-render server
+    const modeHalaman = wadahDenah.getAttribute('data-mode') === 'publik' ? 'publik' : 'pengelola';
+    const skripData = document.getElementById(modeHalaman === 'publik' ? 'data-denah-publik' : 'data-denah');
+    if (!skripData) {
       return;
     }
 
@@ -142,25 +168,39 @@ const DENAH_TITIK_PINDAH_HP = 860;      // Batas lebar layar (px) tata letak ber
       return;
     }
 
-    const semuaKamar = Array.isArray(payload.kamars) ? payload.kamars : [];
+    const sumberKamar = Array.isArray(payload.kamars)
+      ? payload.kamars
+      : (Array.isArray(payload.kamar) ? payload.kamar : []);
+
+    // Beri kunci bantu internal di memori browser jika data kamar tidak menyertakan id (seperti mode publik)
+    const semuaKamar = sumberKamar.map(function (k, idx) {
+      return Object.assign({}, k, {
+        _kunci: k.id ? String(k.id) : ((k.slot || k.nomor || 'item') + '-' + idx),
+      });
+    });
+
     const layoutConfig = payload.layout || {};
     const lantaiConfig = payload.lantai || {};
     const viewBoxUtama = payload.viewbox || '0 0 560 670';
     const pilihAwalId = payload.pilihId ? String(payload.pilihId) : null;
-    const modeHalaman = wadahDenah.getAttribute('data-mode') || 'pengelola';
 
     const kamarTerpetakan = semuaKamar.filter(function (k) {
       return k.slot && (k.lantai === 1 || k.lantai === 2);
     });
-    const kamarBelumDipetakan = semuaKamar.filter(function (k) {
-      return !k.slot || !(k.lantai === 1 || k.lantai === 2);
-    });
+    const kamarBelumDipetakan = modeHalaman === 'pengelola'
+      ? semuaKamar.filter(function (k) {
+          return !k.slot || !(k.lantai === 1 || k.lantai === 2);
+        })
+      : [];
 
     let lantaiAktif = 1;
     let kamarTerpilih = null;
     let indeksFotoAktif = 0;
 
-    // Tentukan pilihan awal dari hash URL (#K-9) atau parameter ?pilih=ID
+    /**
+     * Menentukan pilihan kamar awal (hash URL polos #K-9, ?pilih=ID, atau kamar kosong pertama di lantai 1).
+     * Alasan: Memudahkan calon penghuni maupun pengelola langsung melihat kamar tersedia atau tautan spesifik.
+     */
     function tentukanPilihanAwal() {
       const hashPolos = window.location.hash ? window.location.hash.replace(/^#/, '').trim() : '';
       if (hashPolos) {
@@ -174,7 +214,7 @@ const DENAH_TITIK_PINDAH_HP = 860;      // Batas lebar layar (px) tata letak ber
         }
       }
 
-      if (pilihAwalId) {
+      if (modeHalaman === 'pengelola' && pilihAwalId) {
         const cocokId = semuaKamar.find(function (k) {
           return String(k.id) === pilihAwalId;
         });
@@ -192,12 +232,12 @@ const DENAH_TITIK_PINDAH_HP = 860;      // Batas lebar layar (px) tata letak ber
       });
       kamarTerpilih = kamarLantai1.find(function (k) {
         return k.status === 'kosong';
-      }) || kamarLantai1[0] || semuaKamar[0] || null;
+      }) || kamarLantai1[0] || kamarTerpetakan[0] || semuaKamar[0] || null;
     }
 
     /**
      * Memperbarui hash URL polos (#K-9) saat kamar terpilih berganti.
-     * Alasan: Memudahkan navigasi dan penandaan posisi kamar yang sedang dilihat.
+     * Alasan: Memudahkan pembagian tautan langsung ke slot kamar tertentu.
      */
     function perbaruiHashUrl(kamar) {
       if (kamar && kamar.slot) {
@@ -206,20 +246,22 @@ const DENAH_TITIK_PINDAH_HP = 860;      // Batas lebar layar (px) tata letak ber
     }
 
     /**
-     * Memperbarui ringkasan jumlah kamar kosong & dibooking di bagian atas.
-     * Alasan: Memberikan gambaran cepat ketersediaan kamar kepada pengelola.
+     * Memperbarui lencana jumlah kamar kosong per lantai dan ringkasan (khusus mode pengelola).
+     * Alasan: Menjaga angka kosong pada tiap tab lantai tetap akurat.
      */
     function perbaruiRingkasan() {
-      const elRingkasan = document.getElementById('denahSummary');
-      if (elRingkasan) {
-        const total = semuaKamar.length;
-        const kosong = semuaKamar.filter(function (k) {
-          return k.status === 'kosong';
-        }).length;
-        const booking = semuaKamar.filter(function (k) {
-          return k.status === 'booking';
-        }).length;
-        elRingkasan.textContent = kosong + ' dari ' + total + ' kamar kosong · ' + booking + ' dibooking';
+      if (modeHalaman === 'pengelola') {
+        const elRingkasan = document.getElementById('denahSummary');
+        if (elRingkasan) {
+          const total = semuaKamar.length;
+          const kosong = semuaKamar.filter(function (k) {
+            return k.status === 'kosong';
+          }).length;
+          const booking = semuaKamar.filter(function (k) {
+            return k.status === 'booking';
+          }).length;
+          elRingkasan.textContent = kosong + ' dari ' + total + ' kamar kosong · ' + booking + ' dibooking';
+        }
       }
 
       [1, 2].forEach(function (noLantai) {
@@ -242,8 +284,19 @@ const DENAH_TITIK_PINDAH_HP = 860;      // Batas lebar layar (px) tata letak ber
       const judulLantai = document.getElementById('denahFloorTitle');
       if (!host) return;
 
-      host.innerHTML = '';
-      host.style.minWidth = DENAH_LEBAR_MINIMAL + 'px';
+      while (host.firstChild) {
+        host.removeChild(host.firstChild);
+      }
+
+      if (modeHalaman === 'publik') {
+        host.style.minWidth = '0px';
+      } else {
+        host.style.minWidth = DENAH_LEBAR_MINIMAL + 'px';
+      }
+
+      const ukuranKode = ukuranFontSvgResponsif(DENAH_UKURAN_KODE_KAMAR, DENAH_HP_UKURAN_KODE_MIN);
+      const ukuranStatus = ukuranFontSvgResponsif(DENAH_UKURAN_STATUS_KAMAR, DENAH_HP_UKURAN_STATUS_MIN);
+      const ukuranLabel = ukuranFontSvgResponsif(DENAH_UKURAN_LABEL_AREA, DENAH_HP_UKURAN_LABEL_MIN);
 
       const dataLantai = layoutConfig[lantaiAktif] || { rooms: {}, areas: [], stairs: [], labels: [], outer: '' };
       const kamarDiLantai = kamarTerpetakan.filter(function (k) {
@@ -265,7 +318,10 @@ const DENAH_TITIK_PINDAH_HP = 860;      // Batas lebar layar (px) tata letak ber
         role: 'group',
         'aria-label': 'Denah Lantai ' + lantaiAktif,
       }, host);
-      svg.style.minWidth = DENAH_LEBAR_MINIMAL + 'px';
+
+      if (modeHalaman === 'pengelola') {
+        svg.style.minWidth = DENAH_LEBAR_MINIMAL + 'px';
+      }
 
       // Pola arsiran garis diagonal untuk kamar berstatus terisi
       const defs = buatElemenSvg('defs', {}, svg);
@@ -305,13 +361,13 @@ const DENAH_TITIK_PINDAH_HP = 860;      // Batas lebar layar (px) tata letak ber
           const t = buatTeksSvg(svg, area.x + area.w / 2, offsetY, teksBaris, 'denah-area-label', {
             'text-anchor': 'middle',
           });
-          t.style.fontSize = DENAH_UKURAN_LABEL_AREA + 'px';
+          t.style.fontSize = ukuranLabel + 'px';
         });
       });
 
       // Gambar tangga
       (dataLantai.stairs || []).forEach(function (tangga) {
-        gambarTangga(svg, tangga);
+        gambarTangga(svg, tangga, ukuranLabel);
       });
 
       // Gambar label arah & ruangan
@@ -321,11 +377,11 @@ const DENAH_TITIK_PINDAH_HP = 860;      // Batas lebar layar (px) tata letak ber
           ekstra.transform = 'rotate(-90 ' + lbl.x + ' ' + lbl.y + ')';
         }
         const tUtama = buatTeksSvg(svg, lbl.x, lbl.y, lbl.text || '', 'denah-area-label', ekstra);
-        tUtama.style.fontSize = DENAH_UKURAN_LABEL_AREA + 'px';
+        tUtama.style.fontSize = ukuranLabel + 'px';
 
         if (lbl.t2) {
           const tKedua = buatTeksSvg(svg, lbl.x, lbl.y + 17, lbl.t2, 'denah-area-label', ekstra);
-          tKedua.style.fontSize = DENAH_UKURAN_LABEL_AREA + 'px';
+          tKedua.style.fontSize = ukuranLabel + 'px';
         }
         if (lbl.arrow) {
           gambarPanahGerbang(svg, lbl.x, lbl.y);
@@ -346,16 +402,17 @@ const DENAH_TITIK_PINDAH_HP = 860;      // Batas lebar layar (px) tata letak ber
         const h = koordinat[3];
         const sisiPintu = koordinat[4] || 'left';
 
-        const isTerpilih = kamarTerpilih && String(kamarTerpilih.id) === String(kamar.id);
+        const isTerpilih = kamarTerpilih && kamarTerpilih._kunci === kamar._kunci;
         const kelasGrup = 'denah-room-group status-' + kamar.status + (isTerpilih ? ' is-selected' : '');
+        const labelKodeTampil = kamar.slot || ('Kamar ' + kamar.nomor);
 
         const g = buatElemenSvg('g', {
           class: kelasGrup,
           tabindex: '0',
           role: 'button',
-          'data-kamar-id': kamar.id,
+          'data-kamar-kunci': kamar._kunci,
           'data-slot': kamar.slot,
-          'aria-label': 'Kamar ' + kamar.slot + ', ' + labelStatus(kamar.status) + ', ' + formatRupiah(kamar.tarif) + ' per bulan',
+          'aria-label': 'Kamar ' + labelKodeTampil + ', ' + labelStatus(kamar.status) + ', ' + formatRupiah(kamar.tarif) + ' per bulan',
         }, svg);
 
         buatElemenSvg('rect', { x: x, y: y, width: w, height: h, class: 'denah-room-fill' }, g);
@@ -379,8 +436,8 @@ const DENAH_TITIK_PINDAH_HP = 860;      // Batas lebar layar (px) tata letak ber
         }, g);
 
         const tx = sisiPintu === 'left' ? x + 34 : x + 14;
-        const tKode = buatTeksSvg(g, tx, y + h / 2, kamar.slot, 'denah-room-code');
-        tKode.style.fontSize = DENAH_UKURAN_KODE_KAMAR + 'px';
+        const tKode = buatTeksSvg(g, tx, y + h / 2, labelKodeTampil, 'denah-room-code');
+        tKode.style.fontSize = ukuranKode + 'px';
 
         // Ikon jam kecil bila status booking
         let geserXStatus = tx;
@@ -393,7 +450,7 @@ const DENAH_TITIK_PINDAH_HP = 860;      // Batas lebar layar (px) tata letak ber
         }
 
         const tStatus = buatTeksSvg(g, geserXStatus, y + h / 2 + 21, labelStatus(kamar.status), 'denah-room-status');
-        tStatus.style.fontSize = DENAH_UKURAN_STATUS_KAMAR + 'px';
+        tStatus.style.fontSize = ukuranStatus + 'px';
 
         // Ikon bintang bila kamar unggulan
         if (kamar.unggulan) {
@@ -429,7 +486,7 @@ const DENAH_TITIK_PINDAH_HP = 860;      // Batas lebar layar (px) tata letak ber
 
     /**
      * Merender slider foto manual di panel detail kamar terpilih.
-     * Alasan: Memungkinkan pengelola menelusuri foto kamar tanpa gerak otomatis dan memakai textContent/createElement.
+     * Alasan: Memungkinkan pengguna menelusuri foto kamar tanpa gerak otomatis dan memakai textContent/createElement.
      */
     function renderSliderFoto(panel, kamar) {
       const daftarFoto = Array.isArray(kamar.foto) && kamar.foto.length > 0 ? kamar.foto : [];
@@ -501,14 +558,90 @@ const DENAH_TITIK_PINDAH_HP = 860;      // Batas lebar layar (px) tata letak ber
     }
 
     /**
+     * Merender blok tombol aksi sesuai mode ('publik' vs 'pengelola') dan status kamar.
+     * Alasan: Pada mode publik, mengarahkan calon penghuni ke WhatsApp atau detail kamar tanpa menampilkan info privat/edit.
+     */
+    function renderAksiPanel(panel, kamar) {
+      if (modeHalaman === 'publik') {
+        const stack = document.createElement('div');
+        stack.className = 'denah-actions-stack';
+
+        const nomorTampil = kamar.nomor || kamar.slot || '';
+
+        if (kamar.status === 'kosong') {
+          if (kamar.wa_url) {
+            const btnWa = document.createElement('a');
+            btnWa.href = kamar.wa_url;
+            btnWa.target = '_blank';
+            btnWa.rel = 'noopener noreferrer';
+            btnWa.className = 'denah-action-btn';
+            btnWa.style.minHeight = DENAH_TINGGI_TOMBOL_AKSI_MIN + 'px';
+            btnWa.textContent = 'Tanya Kamar ' + nomorTampil + ' via WhatsApp';
+            stack.appendChild(btnWa);
+          }
+        } else if (kamar.status === 'booking') {
+          const btnBooking = document.createElement('button');
+          btnBooking.type = 'button';
+          btnBooking.disabled = true;
+          btnBooking.className = 'denah-action-btn denah-action-btn--disabled';
+          btnBooking.style.minHeight = DENAH_TINGGI_TOMBOL_AKSI_MIN + 'px';
+          btnBooking.textContent = 'Sedang dibooking, hubungi pengelola untuk info';
+          stack.appendChild(btnBooking);
+
+          if (kamar.wa_url) {
+            const linkWaKecil = document.createElement('a');
+            linkWaKecil.href = kamar.wa_url;
+            linkWaKecil.target = '_blank';
+            linkWaKecil.rel = 'noopener noreferrer';
+            linkWaKecil.className = 'denah-wa-link-kecil';
+            linkWaKecil.textContent = 'Hubungi pengelola via WhatsApp';
+            stack.appendChild(linkWaKecil);
+          }
+        } else {
+          const btnTerisi = document.createElement('button');
+          btnTerisi.type = 'button';
+          btnTerisi.disabled = true;
+          btnTerisi.className = 'denah-action-btn denah-action-btn--disabled';
+          btnTerisi.style.minHeight = DENAH_TINGGI_TOMBOL_AKSI_MIN + 'px';
+          btnTerisi.textContent = 'Kamar sedang dihuni';
+          stack.appendChild(btnTerisi);
+        }
+
+        if (kamar.detail_url) {
+          const linkDetail = document.createElement('a');
+          linkDetail.href = kamar.detail_url;
+          linkDetail.className = 'denah-action-secondary';
+          linkDetail.style.minHeight = DENAH_TINGGI_TOMBOL_AKSI_MIN + 'px';
+          linkDetail.textContent = 'Lihat Detail Kamar';
+          stack.appendChild(linkDetail);
+        }
+
+        panel.appendChild(stack);
+        return;
+      }
+
+      // Mode pengelola: tombol Edit Info Kamar
+      if (kamar.edit_url) {
+        const tombolEdit = document.createElement('a');
+        tombolEdit.href = kamar.edit_url;
+        tombolEdit.className = 'denah-action-btn';
+        tombolEdit.style.minHeight = DENAH_TINGGI_TOMBOL_AKSI_MIN + 'px';
+        tombolEdit.textContent = 'Edit Info Kamar';
+        panel.appendChild(tombolEdit);
+      }
+    }
+
+    /**
      * Merender panel informasi lengkap untuk kamar yang sedang dipilih.
-     * Alasan: Menampilkan status, tarif, penghuni/booking, fasilitas, dan tombol edit tanpa innerHTML untuk data.
+     * Alasan: Menampilkan status, tarif, fasilitas, dan aksi sesuai mode tanpa memakai innerHTML untuk data.
      */
     function renderPanelDetail() {
       const panel = document.getElementById('denahDetailPanel');
       if (!panel) return;
 
-      panel.innerHTML = '';
+      while (panel.firstChild) {
+        panel.removeChild(panel.firstChild);
+      }
 
       if (!kamarTerpilih) {
         const kosongMsg = document.createElement('p');
@@ -563,46 +696,46 @@ const DENAH_TITIK_PINDAH_HP = 860;      // Batas lebar layar (px) tata letak ber
       hargaBox.appendChild(kecilBln);
       panel.appendChild(hargaBox);
 
-      // Informasi penghuni aktif bila terisi
-      if (kamar.status === 'terisi' && kamar.penghuni) {
-        const infoPenghuni = document.createElement('div');
-        infoPenghuni.className = 'denah-info-item';
-        const lblP = document.createElement('span');
-        lblP.className = 'denah-info-label';
-        lblP.textContent = 'Penghuni';
-        const valP = document.createElement('span');
-        valP.className = 'denah-info-val';
-        valP.textContent = 'Penghuni: ' + kamar.penghuni;
-        infoPenghuni.appendChild(lblP);
-        infoPenghuni.appendChild(valP);
-        panel.appendChild(infoPenghuni);
-      }
-
-      // Informasi booking bila sedang dibooking
-      if (kamar.status === 'booking') {
-        const kotakBooking = document.createElement('div');
-        kotakBooking.className = 'denah-booking-box';
-
-        const teksSampai = document.createElement('div');
-        teksSampai.style.fontWeight = '700';
-        teksSampai.textContent = 'Dibooking sampai ' + (kamar.booking_sampai || '-');
-        kotakBooking.appendChild(teksSampai);
-
-        if (kamar.booking_catatan) {
-          const teksCatatan = document.createElement('div');
-          teksCatatan.textContent = kamar.booking_catatan;
-          kotakBooking.appendChild(teksCatatan);
+      // Informasi penghuni & booking hanya ditampilkan pada mode pengelola bila datanya tersedia di payload
+      if (modeHalaman === 'pengelola') {
+        if (kamar.status === 'terisi' && kamar.penghuni) {
+          const infoPenghuni = document.createElement('div');
+          infoPenghuni.className = 'denah-info-item';
+          const lblP = document.createElement('span');
+          lblP.className = 'denah-info-label';
+          lblP.textContent = 'Penghuni';
+          const valP = document.createElement('span');
+          valP.className = 'denah-info-val';
+          valP.textContent = 'Penghuni: ' + kamar.penghuni;
+          infoPenghuni.appendChild(lblP);
+          infoPenghuni.appendChild(valP);
+          panel.appendChild(infoPenghuni);
         }
 
-        panel.appendChild(kotakBooking);
-      }
+        if (kamar.status === 'booking') {
+          const kotakBooking = document.createElement('div');
+          kotakBooking.className = 'denah-booking-box';
 
-      // Kotak peringatan kuning bila booking sudah kedaluwarsa
-      if (kamar.booking_kedaluwarsa) {
-        const alertKedaluwarsa = document.createElement('div');
-        alertKedaluwarsa.className = 'denah-expired-alert';
-        alertKedaluwarsa.textContent = 'Booking sudah lewat tanggal. Perbarui atau matikan lewat Edit Info Kamar.';
-        panel.appendChild(alertKedaluwarsa);
+          const teksSampai = document.createElement('div');
+          teksSampai.style.fontWeight = '700';
+          teksSampai.textContent = 'Dibooking sampai ' + (kamar.booking_sampai || '-');
+          kotakBooking.appendChild(teksSampai);
+
+          if (kamar.booking_catatan) {
+            const teksCatatan = document.createElement('div');
+            teksCatatan.textContent = kamar.booking_catatan;
+            kotakBooking.appendChild(teksCatatan);
+          }
+
+          panel.appendChild(kotakBooking);
+        }
+
+        if (kamar.booking_kedaluwarsa) {
+          const alertKedaluwarsa = document.createElement('div');
+          alertKedaluwarsa.className = 'denah-expired-alert';
+          alertKedaluwarsa.textContent = 'Booking sudah lewat tanggal. Perbarui atau matikan lewat Edit Info Kamar.';
+          panel.appendChild(alertKedaluwarsa);
+        }
       }
 
       // Daftar rincian lantai & ukuran
@@ -691,26 +824,19 @@ const DENAH_TITIK_PINDAH_HP = 860;      // Batas lebar layar (px) tata letak ber
         panel.appendChild(blokDeskripsi);
       }
 
-      // Tombol utama Edit Info Kamar (hanya di mode pengelola)
-      if (modeHalaman === 'pengelola' && kamar.edit_url) {
-        const tombolEdit = document.createElement('a');
-        tombolEdit.href = kamar.edit_url;
-        tombolEdit.className = 'denah-action-btn';
-        tombolEdit.textContent = 'Edit Info Kamar';
-        panel.appendChild(tombolEdit);
-      }
+      renderAksiPanel(panel, kamar);
     }
 
     /**
-     * Memilih kamar dan menggulir ke panel detail pada layar sempit bila diketuk pengguna.
-     * Alasan: Memberikan umpan balik visual langsung baik di desktop maupun di HP.
+     * Memilih kamar dan menggulir ke panel detail pada layar <= 860px bila diketuk pengguna.
+     * Alasan: Memberikan umpan balik langsung di HP saat kamar diketuk, tanpa menggulir otomatis saat halaman pertama dibuka.
      */
     function pilihKamar(kamar, dariPengguna) {
       kamarTerpilih = kamar;
       indeksFotoAktif = 0;
 
       document.querySelectorAll('.denah-room-group').forEach(function (grup) {
-        grup.classList.toggle('is-selected', String(grup.getAttribute('data-kamar-id')) === String(kamar.id));
+        grup.classList.toggle('is-selected', grup.getAttribute('data-kamar-kunci') === kamar._kunci);
       });
 
       perbaruiHashUrl(kamar);
@@ -719,7 +845,8 @@ const DENAH_TITIK_PINDAH_HP = 860;      // Batas lebar layar (px) tata letak ber
       if (dariPengguna && window.innerWidth <= DENAH_TITIK_PINDAH_HP) {
         const panel = document.getElementById('denahDetailPanel');
         if (panel) {
-          panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          const kurangiGerak = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          panel.scrollIntoView({ behavior: kurangiGerak ? 'auto' : 'smooth', block: 'start' });
         }
       }
     }
@@ -755,21 +882,23 @@ const DENAH_TITIK_PINDAH_HP = 860;      // Batas lebar layar (px) tata letak ber
     }
 
     /**
-     * Merender bagian kamar yang belum ditempatkan di denah.
-     * Alasan: Memudahkan pengelola menempatkan kamar di luar slot K-1..K-15 ke denah.
+     * Merender bagian kamar yang belum ditempatkan di denah (hanya mode pengelola).
+     * Alasan: Memudahkan pengelola menempatkan kamar di luar slot lantai ke denah.
      */
     function renderKamarBelumDitempatkan() {
       const seksi = document.getElementById('denahUnassignedSection');
       const grid = document.getElementById('denahUnassignedGrid');
       if (!seksi || !grid) return;
 
-      if (kamarBelumDipetakan.length === 0) {
+      if (modeHalaman !== 'pengelola' || kamarBelumDipetakan.length === 0) {
         seksi.hidden = true;
         return;
       }
 
       seksi.hidden = false;
-      grid.innerHTML = '';
+      while (grid.firstChild) {
+        grid.removeChild(grid.firstChild);
+      }
 
       kamarBelumDipetakan.forEach(function (kamar) {
         const kartu = document.createElement('div');
@@ -814,15 +943,17 @@ const DENAH_TITIK_PINDAH_HP = 860;      // Batas lebar layar (px) tata letak ber
     }
 
     /**
-     * Merender seluruh kamar dalam mode tampilan Daftar.
-     * Alasan: Memberikan opsi tampilan kartu daftar seperti semula bagi pengelola.
+     * Merender seluruh kamar dalam mode tampilan Daftar (khusus mode pengelola).
+     * Alasan: Memberikan opsi tampilan kartu daftar bagi pengelola.
      */
     function renderTampilanDaftar() {
       const seksiDaftar = document.getElementById('denahListSection');
       const gridDaftar = document.getElementById('denahListGrid');
       if (!seksiDaftar || !gridDaftar) return;
 
-      gridDaftar.innerHTML = '';
+      while (gridDaftar.firstChild) {
+        gridDaftar.removeChild(gridDaftar.firstChild);
+      }
 
       semuaKamar.forEach(function (kamar) {
         const kartu = document.createElement('div');
@@ -886,10 +1017,12 @@ const DENAH_TITIK_PINDAH_HP = 860;      // Batas lebar layar (px) tata letak ber
     }
 
     /**
-     * Mengatur perpindahan antara mode tampilan Denah dan Daftar.
+     * Mengatur perpindahan antara mode tampilan Denah dan Daftar (khusus mode pengelola).
      * Alasan: Memungkinkan pengelola beralih antara denah visual dan daftar kartu kapan saja.
      */
     function aturModeTampilan(mode) {
+      if (modeHalaman !== 'pengelola') return;
+
       const btnDenah = document.getElementById('denahModeBtnDenah');
       const btnDaftar = document.getElementById('denahModeBtnDaftar');
       const areaDenah = document.getElementById('denahInteractiveArea');
@@ -927,26 +1060,40 @@ const DENAH_TITIK_PINDAH_HP = 860;      // Batas lebar layar (px) tata letak ber
       });
     }
 
-    const btnModeDenah = document.getElementById('denahModeBtnDenah');
-    const btnModeDaftar = document.getElementById('denahModeBtnDaftar');
-    if (btnModeDenah) {
-      btnModeDenah.addEventListener('click', function () {
-        aturModeTampilan('denah');
-      });
-    }
-    if (btnModeDaftar) {
-      btnModeDaftar.addEventListener('click', function () {
-        aturModeTampilan('daftar');
-      });
+    if (modeHalaman === 'pengelola') {
+      const btnModeDenah = document.getElementById('denahModeBtnDenah');
+      const btnModeDaftar = document.getElementById('denahModeBtnDaftar');
+      if (btnModeDenah) {
+        btnModeDenah.addEventListener('click', function () {
+          aturModeTampilan('denah');
+        });
+      }
+      if (btnModeDaftar) {
+        btnModeDenah && btnModeDaftar.addEventListener('click', function () {
+          aturModeTampilan('daftar');
+        });
+      }
     }
 
-    // Inisialisasi awal
+    // Sesuaikan ulang ukuran font SVG saat lebar layar berubah (mis. rotasi HP)
+    window.addEventListener('resize', function () {
+      gambarDenah();
+    });
+
+    // Inisialisasi awal (tidak menggulir layar otomatis)
     tentukanPilihanAwal();
+    if (kamarTerpilih && (kamarTerpilih.lantai === 1 || kamarTerpilih.lantai === 2)) {
+      lantaiAktif = kamarTerpilih.lantai;
+      document.querySelectorAll('.denah-tab-btn').forEach(function (tab) {
+        const isAktif = parseInt(tab.getAttribute('data-lantai'), 10) === lantaiAktif;
+        tab.setAttribute('aria-selected', isAktif ? 'true' : 'false');
+      });
+    }
     perbaruiRingkasan();
     gambarDenah();
     renderPanelDetail();
     renderKamarBelumDitempatkan();
-    if (kamarTerpilih) {
+    if (kamarTerpilih && kamarTerpilih.slot && window.location.hash) {
       perbaruiHashUrl(kamarTerpilih);
     }
   });

@@ -41,6 +41,25 @@
     --hero-panah-ukuran: 44px;            /* Ukuran lebar & tinggi tombol panah slider foto (minimal 44px) */
     --hero-detail-ukuran: 52px;           /* Ukuran tombol lingkaran panah detail kamar */
     --hero-kartu-media-tinggi: 200px;     /* Tinggi area foto pada kartu kamar lainnya */
+
+    /* DITAMBAHKAN REVISI KAMAR 3: Jarak aman scroll agar tidak tertutup navbar sticky */
+    --publik-navbar-tinggi: 92px;
+}
+
+/* DITAMBAHKAN REVISI KAMAR 3: Scroll halus untuk tautan anchor dan hormati preferensi gerakan minim */
+html {
+    scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+}
+
+/* DITAMBAHKAN REVISI KAMAR 3: Offset bagian #kamar agar judul tidak tertutup navbar menempel */
+#kamar {
+    scroll-margin-top: var(--publik-navbar-tinggi);
 }
 
 body {

@@ -1,12 +1,12 @@
 /**
- * NAMA FILE: public/css/denah-kamar.css (DITAMBAHKAN REVISI KAMAR 2)
- * FUNGSI: Mengatur tata letak, palet warna terang, ukuran teks besar, dan tombol >= 60px untuk denah interaktif.
- * HALAMAN: Panel Pengelola - Modul Kamar (Tampilan Denah & Daftar).
+ * NAMA FILE: public/css/denah-kamar.css (DITAMBAHKAN REVISI KAMAR 2 & REVISI KAMAR 3)
+ * FUNGSI: Mengatur tata letak, palet warna terang, ukuran teks besar, dan tombol aksesibel untuk denah interaktif.
+ * HALAMAN: Panel Pengelola - Modul Kamar dan Halaman Publik Calon Penghuni.
  * CARA MENGUBAH: Ubah variabel warna pada bagian "PETA WARNA" di :root atau aturan tata letak di bawahnya.
  */
 
 :root {
-  /* ===== PETA WARNA (PALET TERANG DENAH KOS) ===== */
+  /* ===== PETA WARNA (PALET TERANG DENAH KOS - MODE PENGELOLA) ===== */
   --denah-paper: #FAFBFA;        /* Latar kertas gambar denah */
   --denah-surface: #FFFFFF;      /* Latar kartu panel detail & kontrol */
   --denah-soft-bg: #F1F4F3;      /* Latar chip fasilitas & area penunjang */
@@ -30,8 +30,47 @@
   --denah-warn-bg: #FFF6DC;      /* Latar kotak peringatan booking kedaluwarsa */
   --denah-warn-border: #D9A21B;  /* Garis kotak peringatan booking kedaluwarsa */
 
+  /* DITAMBAHKAN REVISI KAMAR 3: Pemetaan warna mode publik (.denah--publik) merujuk ke variabel publik.css */
+  --denah-publik-paper: var(--warna-abu-muda);
+  --denah-publik-surface: var(--warna-bg);
+  --denah-publik-soft-bg: var(--warna-abu-muda);
+  --denah-publik-ink: var(--warna-teks-utama);
+  --denah-publik-muted: var(--warna-teks-sekunder);
+  --denah-publik-line: var(--warna-garis);
+  --denah-publik-wall: var(--warna-teks-utama);
+  --denah-publik-accent: var(--warna-primer);
+  --denah-publik-accent-hover: var(--warna-primer-hover);
+  --denah-publik-accent-soft: var(--warna-abu-muda);
+  --denah-publik-free: var(--denah-free);
+  --denah-publik-free-soft: var(--denah-free-soft);
+  --denah-publik-booked: var(--denah-booked);
+  --denah-publik-booked-soft: var(--denah-booked-soft);
+  --denah-publik-taken: var(--denah-taken);
+  --denah-publik-taken-soft: var(--denah-taken-soft);
+  --denah-publik-star: var(--denah-star);
+
   /* Font panel sesuai tema */
-  --denah-font: "Poppins", system-ui, -apple-system, sans-serif;
+  --denah-font: "DM Sans", "Poppins", system-ui, -apple-system, sans-serif;
+}
+
+/* DITAMBAHKAN REVISI KAMAR 3: Terapkan palet mode publik lewat pembungkus .denah--publik */
+.denah--publik {
+  --denah-paper: var(--denah-publik-paper);
+  --denah-surface: var(--denah-publik-surface);
+  --denah-soft-bg: var(--denah-publik-soft-bg);
+  --denah-ink: var(--denah-publik-ink);
+  --denah-muted: var(--denah-publik-muted);
+  --denah-line: var(--denah-publik-line);
+  --denah-wall: var(--denah-publik-wall);
+  --denah-accent: var(--denah-publik-accent);
+  --denah-accent-soft: var(--denah-publik-accent-soft);
+  --denah-free: var(--denah-publik-free);
+  --denah-free-soft: var(--denah-publik-free-soft);
+  --denah-booked: var(--denah-publik-booked);
+  --denah-booked-soft: var(--denah-publik-booked-soft);
+  --denah-taken: var(--denah-publik-taken);
+  --denah-taken-soft: var(--denah-publik-taken-soft);
+  --denah-star: var(--denah-publik-star);
 }
 
 .denah-wrapper {
@@ -74,7 +113,7 @@
   font-family: var(--denah-font);
   font-size: 16px;
   font-weight: 700;
-  min-height: 60px;
+  min-height: 56px;
   padding: 10px 18px;
   border-radius: 10px;
   border: 0;
@@ -104,7 +143,7 @@
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  min-height: 60px;
+  min-height: 56px;
   padding: 8px 14px;
   border-radius: 12px;
   border: 1px solid var(--denah-line);
@@ -135,7 +174,7 @@
   font-family: var(--denah-font);
   font-size: 16px;
   font-weight: 700;
-  min-height: 60px;
+  min-height: 56px;
   padding: 10px 18px;
   border: 0;
   background: transparent;
@@ -230,7 +269,7 @@
   font-weight: 700;
 }
 
-/* Wadah gulir mendatar bila lebar layar sempit */
+/* Wadah gulir mendatar pada mode pengelola bila layar sempit */
 .denah-svg-scroll {
   width: 100%;
   overflow-x: auto;
@@ -247,6 +286,18 @@
   width: 100%;
   min-width: 340px;
   height: auto;
+}
+
+/* DITAMBAHKAN REVISI KAMAR 3: Pada mode publik, denah selalu selebar kartu tanpa gulir mendatar */
+.denah--publik .denah-svg-scroll {
+  overflow-x: hidden;
+}
+
+.denah--publik .denah-svg-host,
+.denah--publik .denah-svg-host svg {
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
 }
 
 /* Gaya elemen di dalam SVG denah */
@@ -345,7 +396,7 @@
 .denah-room-status {
   font-family: var(--denah-font);
   font-weight: 700;
-  font-size: 12.5px;
+  font-size: 13px;
 }
 
 .denah-room-group.status-kosong .denah-room-status {
@@ -397,6 +448,7 @@
   font-size: 16px;
   color: var(--denah-muted);
   margin-top: 10px;
+  margin-bottom: 0;
 }
 
 /* ===== PANEL DETAIL KAMAR TERPILIH ===== */
@@ -409,7 +461,7 @@
   gap: 16px;
   font-size: 16px;
   position: sticky;
-  top: 20px;
+  top: 96px;
 }
 
 @media (max-width: 860px) {
@@ -447,8 +499,8 @@
   font-family: var(--denah-font);
   font-size: 18px;
   font-weight: 700;
-  min-width: 60px;
-  min-height: 60px;
+  min-width: 56px;
+  min-height: 56px;
   border-radius: 10px;
   border: 1px solid var(--denah-line);
   background: var(--denah-surface);
@@ -617,19 +669,62 @@
   color: var(--denah-ink);
 }
 
+/* DITAMBAHKAN REVISI KAMAR 3: Kumpulan tombol aksi di panel detail (tinggi minimal 56px) */
+.denah-actions-stack {
+  display: grid;
+  gap: 10px;
+}
+
 .denah-action-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   width: 100%;
-  min-height: 60px;
-  padding: 14px 20px;
+  min-height: 56px;
+  padding: 12px 18px;
   border-radius: 12px;
+  border: 0;
   background: var(--denah-accent);
   color: var(--denah-surface);
-  font-size: 18px;
+  font-family: var(--denah-font);
+  font-size: 16px;
   font-weight: 700;
   text-decoration: none;
+  text-align: center;
+  cursor: pointer;
+}
+
+.denah-action-btn--disabled {
+  background: var(--denah-soft-bg);
+  color: var(--denah-ink);
+  border: 1px solid var(--denah-line);
+  cursor: not-allowed;
+}
+
+.denah-action-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 56px;
+  padding: 12px 18px;
+  border-radius: 12px;
+  background: var(--denah-surface);
+  color: var(--denah-ink);
+  border: 1px solid var(--denah-line);
+  font-family: var(--denah-font);
+  font-size: 16px;
+  font-weight: 700;
+  text-decoration: none;
+  text-align: center;
+}
+
+.denah-wa-link-kecil {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--denah-accent);
+  text-decoration: underline;
+  justify-self: start;
 }
 
 /* ===== BAGIAN KAMAR BELUM DITEMPATKAN & TAMPILAN DAFTAR ===== */
@@ -679,7 +774,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 60px;
+  min-height: 56px;
   padding: 12px 16px;
   border-radius: 10px;
   background: var(--denah-accent);
@@ -698,6 +793,8 @@
 .denah-slider-btn:focus-visible,
 .denah-dot-btn:focus-visible,
 .denah-action-btn:focus-visible,
+.denah-action-secondary:focus-visible,
+.denah-wa-link-kecil:focus-visible,
 .denah-mini-btn:focus-visible {
   outline: 3px solid var(--denah-accent);
   outline-offset: 2px;

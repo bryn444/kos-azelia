@@ -11,17 +11,18 @@ namespace App\Http\Controllers\Publik;
 use App\Http\Controllers\Controller;
 use App\Models\InformasiKos;
 use App\Models\Kamar;
+use App\Services\DenahPublikService;
 use App\Services\LatarBerandaService;
 use Illuminate\Http\Request;
 
 class PublikController extends Controller
 {
     /**
-     * Menampilkan beranda publik dengan satu kamar unggulan (beserta daftar fotonya)
-     * dan informasi kos.
-     * Alasan: Slider hero kini menggeser foto dari satu kamar unggulan terpilih, bukan berpindah antar kamar.
+     * Menampilkan beranda publik dengan satu kamar unggulan (beserta daftar fotonya),
+     * data denah kamar publik, dan informasi kos.
+     * Alasan: Slider hero menggeser foto kamar unggulan, sementara bagian denah menampilkan ketersediaan kamar per lantai.
      */
-    public function index(LatarBerandaService $latarBerandaService)
+    public function index(LatarBerandaService $latarBerandaService, DenahPublikService $denahPublikService)
     {
         // DITAMBAHKAN TAHAP 7: Batas maksimal foto pada slider hero kamar unggulan
         $maksFotoHero = 6;
@@ -60,13 +61,17 @@ class PublikController extends Controller
         // DITAMBAHKAN TAHAP 6A: Mengambil susunan foto latar aktif untuk halaman calon penghuni
         $latarUtama = $latarBerandaService->untukPublik('utama');
 
+        // DITAMBAHKAN REVISI KAMAR 3: Mengambil data denah publik yang sudah disaring daftar putihnya
+        $denahPublik = $denahPublikService->data();
+
         return view('publik.index', compact(
             'kamarHero',
             'fotoHero',
             'kamarLainnyas',
             'informasis',
             'tarifTermurah',
-            'latarUtama'
+            'latarUtama',
+            'denahPublik'
         ));
     }
 
@@ -112,8 +117,8 @@ class PublikController extends Controller
             $kategoriLower = strtolower($info->kategori);
 
             if (
-                str_contains($keyword, $kategoriLower) || 
-                str_contains($keyword, $judulLower) || 
+                str_contains($keyword, $kategoriLower) ||
+                str_contains($keyword, $judulLower) ||
                 str_contains($judulLower, $keyword) ||
                 (str_contains($keyword, 'harga') && str_contains($kategoriLower, 'harga')) ||
                 (str_contains($keyword, 'fasilitas') && str_contains($kategoriLower, 'fasilitas')) ||

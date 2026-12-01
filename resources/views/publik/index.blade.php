@@ -1,6 +1,6 @@
-{{-- 
+{{--
   NAMA FILE: resources/views/publik/index.blade.php
-  FUNGSI: Halaman utama beranda publik dengan hero kamar unggulan dan slider foto kamar, fasilitas, dan informasi kos.
+  FUNGSI: Halaman utama beranda publik dengan hero kamar unggulan dan slider foto kamar, denah interaktif, fasilitas, dan informasi kos.
   HALAMAN: Halaman Utama (/) dan Pratinjau Editor Pengelola (/pengelola/latar-beranda/pratinjau).
   CARA MENGUBAH: Sesuaikan urutan seksi atau teks pada file ini.
 --}}
@@ -8,9 +8,30 @@
 
 @section('title', 'Kos Azelia - Beranda Kos Putri')
 
+@section('styles')
+{{-- DITAMBAHKAN REVISI KAMAR 3: Memuat stylesheet denah interaktif untuk halaman publik --}}
+<link rel="stylesheet" href="{{ asset('css/denah-kamar.css') }}">
+@endsection
+
 @section('content')
 @php
     $daftarLatarPublik = $latarUtama ?? [];
+    // DITAMBAHKAN REVISI KAMAR 3: Data denah publik yang sudah difilter daftar putihnya dari server
+    $dataDenahPublik = $denahPublik ?? [
+        'ada_kamar' => false,
+        'kamar' => [],
+        'kamars' => [],
+        'layout' => [],
+        'lantai' => [],
+        'viewbox' => '0 0 560 670',
+        'ringkasan' => [
+            'kosong' => 0,
+            'total' => 0,
+            'rentang_tarif_lantai' => [],
+            'subjudul' => '',
+        ],
+    ];
+    $adaKamarDenah = !empty($dataDenahPublik['ada_kamar']);
 @endphp
 
 {{-- ===== BAGIAN: 1. KANVAS LATAR BELAKANG PUBLIK ===== --}}
@@ -151,8 +172,25 @@
         </div>
     </section>
 
+    {{-- DITAMBAHKAN REVISI KAMAR 3: Bagian Denah Kamar Publik (disembunyikan otomatis bila belum ada kamar ber-slot) --}}
+    @if($adaKamarDenah)
+        {{-- ===== BAGIAN: 3B. DENAH KAMAR INTERAKTIF PUBLIK ===== --}}
+        <section class="my-5 bg-white border rounded-4 p-4 p-md-5 shadow-sm" id="kamar" aria-labelledby="judulDenahPublik">
+            <div class="mb-4">
+                <h2 id="judulDenahPublik" class="fw-bold mb-2">Pilih Kamar dari Denah</h2>
+                <p id="denahPublikSubjudul" class="text-muted fs-5 mb-0">{{ $dataDenahPublik['ringkasan']['subjudul'] ?? '' }}</p>
+            </div>
+
+            {{-- Data JSON daftar putih diserialisasi aman dengan flag HEX agar karakter khusus tidak merusak skrip --}}
+            <script id="data-denah-publik" type="application/json">{!! json_encode($dataDenahPublik, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
+
+            @include('pengelola.kamar.partials.denah', ['mode' => 'publik'])
+        </section>
+    @endif
+
     <!-- {{-- ===== BAGIAN: 4. KAMAR LAINNYA (SLIDER HORIZONTAL) ===== --}}
-    <section class="mb-5 py-4" id="kamar">
+    {{-- DITAMBAHKAN REVISI KAMAR 3: ID diubah menjadi "kamar-lainnya" agar id="kamar" dipakai bagian denah --}}
+    <section class="mb-5 py-4" id="kamar-lainnya">
         <div class="d-flex justify-content-between align-items-center mb-4">
             <div>
                 <h2 class="fw-bold mb-1">Kamar Lainnya</h2>
@@ -255,7 +293,7 @@
                 <h2 class="display-6 fw-bold mb-3">TEMPAT PULANG YANG NYAMAN</h2>
                 <p class="text-muted mb-3">Nikmati fasilitas lengkap dengan lingkungan yang tenang, bersih, dan eksklusif khusus putri di Kos Azelia.</p>
                 <p class="text-muted mb-4">Lokasi sangat strategis dekat kampus dan pusat perbelanjaan dengan akses transportasi mudah.</p>
-                
+
                 <div class="d-flex flex-column flex-sm-row align-items-sm-center gap-3 p-3 bg-light rounded-4 border">
                     <div class="fs-5 fw-bold">Mulai Rp{{ number_format($tarifTermurah, 0, ',', '.') }} / bulan</div>
                     <a href="https://wa.me/{{ config('kos.whatsapp') }}?text={{ urlencode('Halo, saya tertarik dengan kamar di Kos Azelia.') }}" target="_blank" class="btn-pil-biru ms-sm-auto">Tanya Ketersediaan Kamar →</a>
@@ -269,6 +307,10 @@
 
 @section('scripts')
 <script src="{{ asset('js/publik.js') }}"></script>
+@if($adaKamarDenah)
+{{-- DITAMBAHKAN REVISI KAMAR 3: Memuat skrip interaktif denah untuk mode publik --}}
+<script src="{{ asset('js/denah-kamar.js') }}"></script>
+@endif
 @if(!empty($modePratinjau))
 <script src="{{ asset('js/latar-kanvas.js') }}"></script>
 @endif
