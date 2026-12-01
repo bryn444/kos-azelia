@@ -1,22 +1,22 @@
 <?php
 /**
- * NAMA FILE: AppServiceProvider.php (DIPERBARUI TAHAP 10 & REVISI KAMAR 1)
- * FUNGSI: Mendaftarkan observer model agar berjalan otomatis saat data dibuat atau diperbarui.
- * HALAMAN: Bootstrapping aplikasi Laravel.
- * CARA MENGUBAH: Daftarkan observer baru di dalam method boot().
+ * NAMA FILE: app/Providers/AppServiceProvider.php
+ * FUNGSI: Mendaftarkan layanan aplikasi, konfigurasi global, dan model observer.
+ * HALAMAN: Seluruh aplikasi Laravel.
+ * CARA MENGUBAH: Tambahkan pendaftaran observer atau binding layanan di dalam method boot().
  */
 
 namespace App\Providers;
 
-use App\Models\Penghuni;
-use App\Observers\PenghuniObserver;
+use App\Models\InformasiKos;
+use App\Observers\InformasiKosObserver;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
     /**
-     * Mendaftarkan binding layanan ke container aplikasi.
-     * Alasan: Disediakan oleh Laravel untuk registrasi service sebelum boot().
+     * Mendaftarkan layanan ke service container.
+     * Alasan: Menyiapkan dependensi aplikasi sebelum booting.
      */
     public function register(): void
     {
@@ -24,12 +24,12 @@ class AppServiceProvider extends ServiceProvider
     }
 
     /**
-     * Menjalankan inisialisasi aplikasi dan mendaftarkan PenghuniObserver.
-     * Alasan: Memastikan pembuatan penghuni aktif mematikan booking kamar dan mengirim notifikasi.
+     * Menjalankan inisialisasi saat aplikasi booting.
+     * Alasan: Mendaftarkan InformasiKosObserver untuk menyinkronkan perubahan data informasi kos.
      */
     public function boot(): void
     {
-        // DITAMBAHKAN REVISI KAMAR 1: Daftarkan PenghuniObserver
-        Penghuni::observe(PenghuniObserver::class);
+        // DITAMBAHKAN TAHAP 11: Mendaftarkan observer InformasiKos secara eksplisit
+        InformasiKos::observe(InformasiKosObserver::class);
     }
 }

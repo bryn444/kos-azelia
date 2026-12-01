@@ -1,9 +1,9 @@
 <?php
 /**
  * NAMA FILE: config/kos.php
- * FUNGSI: Menyimpan data kontak, nomor WhatsApp, telepon, jam operasional, aturan bisnis, keamanan, log aktivitas, dan notifikasi pemilik.
- * HALAMAN: Seluruh halaman publik dan panel admin.
- * CARA MENGUBAH: Ubah nilai konfigurasi pada array di bawah ini.
+ * FUNGSI: Menyimpan data kontak, nomor WhatsApp, telepon, jam operasional, aturan bisnis, keamanan, log aktivitas, notifikasi pemilik, dan konfigurasi Asisten Kos API.
+ * HALAMAN: Seluruh halaman publik, panel admin, dan perintah artisan asisten.
+ * CARA MENGUBAH: Ubah nilai konfigurasi pada array di bawah ini atau isi variabel terkait di file .env.
  */
 
 return [
@@ -12,6 +12,19 @@ return [
     'telepon' => '0812-3456-7890',
     'jam_operasional' => '08:00 - 20:00 WIB',
     'tarif_default' => '550.000',
+
+    // DITAMBAHKAN TAHAP 11: Konfigurasi integrasi layanan eksternal Asisten Kos API (FastAPI)
+    'asisten' => [
+        'aktif' => filter_var(env('ASISTEN_AKTIF', false), FILTER_VALIDATE_BOOL),
+        'url' => rtrim((string) env('ASISTEN_API_URL', ''), '/'),
+        'api_key' => (string) env('ASISTEN_API_KEY', ''),
+        'timeout' => (int) env('ASISTEN_TIMEOUT', 8),
+        'retry_times' => 1,
+        'retry_sleep_ms' => 150,
+        'cache_health_detik' => 30,
+        'top_k' => 3,
+        'use_hyde' => false,
+    ],
 
     // DITAMBAHKAN TAHAP 9A: Batas aturan bisnis untuk mencegah salah input pengelola
     'aturan' => [

@@ -288,8 +288,11 @@ const DENAH_TINGGI_TOMBOL_AKSI_MIN = 56;     // Tinggi minimal tombol aksi utama
         host.removeChild(host.firstChild);
       }
 
+      // DITAMBAHKAN REVISI KAMAR 3: Cegah host melebar melebihi kotak denah pada mode publik
       if (modeHalaman === 'publik') {
         host.style.minWidth = '0px';
+        host.style.maxWidth = '100%';
+        host.style.width = '100%';
       } else {
         host.style.minWidth = DENAH_LEBAR_MINIMAL + 'px';
       }
@@ -313,14 +316,23 @@ const DENAH_TINGGI_TOMBOL_AKSI_MIN = 56;     // Tinggi minimal tombol aksi utama
         judulLantai.textContent = namaLantai + ' · ' + kamarDiLantai.length + ' kamar · ' + kosongLantai + ' kosong';
       }
 
+      // DITAMBAHKAN REVISI KAMAR 3: Atur width/height/preserveAspectRatio agar SVG menyusut proporsional di HP
       const svg = buatElemenSvg('svg', {
         viewBox: viewBoxUtama,
+        width: '100%',
+        height: 'auto',
+        preserveAspectRatio: 'xMidYMid meet',
         role: 'group',
         'aria-label': 'Denah Lantai ' + lantaiAktif,
       }, host);
 
       if (modeHalaman === 'pengelola') {
         svg.style.minWidth = DENAH_LEBAR_MINIMAL + 'px';
+      } else {
+        svg.style.minWidth = '0px';
+        svg.style.maxWidth = '100%';
+        svg.style.width = '100%';
+        svg.style.height = 'auto';
       }
 
       // Pola arsiran garis diagonal untuk kamar berstatus terisi
@@ -1069,7 +1081,7 @@ const DENAH_TINGGI_TOMBOL_AKSI_MIN = 56;     // Tinggi minimal tombol aksi utama
         });
       }
       if (btnModeDaftar) {
-        btnModeDenah && btnModeDaftar.addEventListener('click', function () {
+        btnModeDaftar.addEventListener('click', function () {
           aturModeTampilan('daftar');
         });
       }

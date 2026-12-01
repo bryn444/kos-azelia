@@ -78,6 +78,9 @@
   color: var(--denah-ink);
   display: grid;
   gap: 20px;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
 }
 
 /* ===== BARIS KONTROL LANTAI, SOROT KOSONG & MODE TAMPILAN ===== */
@@ -91,6 +94,9 @@
   align-items: center;
   justify-content: space-between;
   gap: 14px;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
 }
 
 .denah-toolbar-group {
@@ -98,15 +104,20 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 12px;
+  max-width: 100%;
+  min-width: 0;
 }
 
 .denah-tabs {
   display: inline-flex;
+  flex-wrap: wrap;
   background: var(--denah-soft-bg);
   border: 1px solid var(--denah-line);
   border-radius: 12px;
   padding: 4px;
   gap: 4px;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 .denah-tab-btn {
@@ -123,6 +134,8 @@
   display: inline-flex;
   align-items: center;
   gap: 10px;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 .denah-tab-btn[aria-selected="true"] {
@@ -153,21 +166,26 @@
   color: var(--denah-ink);
   cursor: pointer;
   user-select: none;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 .denah-toggle-check input[type="checkbox"] {
   width: 22px;
   height: 22px;
+  flex-shrink: 0;
   accent-color: var(--denah-free);
   cursor: pointer;
 }
 
 .denah-mode-switch {
   display: inline-flex;
+  flex-wrap: wrap;
   border: 1px solid var(--denah-line);
   border-radius: 12px;
   overflow: hidden;
   background: var(--denah-soft-bg);
+  max-width: 100%;
 }
 
 .denah-mode-btn {
@@ -193,6 +211,7 @@
   grid-template-columns: minmax(0, 1.15fr) minmax(320px, 0.85fr);
   gap: 20px;
   align-items: start;
+  max-width: 100%;
 }
 
 @media (max-width: 860px) {
@@ -207,6 +226,9 @@
   border-radius: 16px;
   padding: 16px;
   min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
 }
 
 .denah-board-head {
@@ -216,6 +238,7 @@
   align-items: center;
   gap: 12px;
   margin-bottom: 14px;
+  min-width: 0;
 }
 
 .denah-board-title {
@@ -242,6 +265,7 @@
 .denah-swatch {
   width: 18px;
   height: 18px;
+  flex-shrink: 0;
   border-radius: 4px;
   border: 2px solid var(--denah-wall);
   display: inline-block;
@@ -272,6 +296,8 @@
 /* Wadah gulir mendatar pada mode pengelola bila layar sempit */
 .denah-svg-scroll {
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
 }
@@ -279,16 +305,19 @@
 .denah-svg-host {
   min-width: 340px;
   width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 .denah-svg-host svg {
   display: block;
   width: 100%;
+  max-width: 100%;
   min-width: 340px;
   height: auto;
 }
 
-/* DITAMBAHKAN REVISI KAMAR 3: Pada mode publik, denah selalu selebar kartu tanpa gulir mendatar */
+/* DITAMBAHKAN REVISI KAMAR 3: Pada mode publik, denah selalu selebar kartu tanpa meluap ke kanan */
 .denah--publik .denah-svg-scroll {
   overflow-x: hidden;
 }
@@ -298,6 +327,7 @@
   min-width: 0;
   width: 100%;
   max-width: 100%;
+  height: auto;
 }
 
 /* Gaya elemen di dalam SVG denah */
@@ -462,11 +492,15 @@
   font-size: 16px;
   position: sticky;
   top: 96px;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 @media (max-width: 860px) {
   .denah-detail-panel {
     position: static;
+    padding: 16px;
   }
 }
 
@@ -476,6 +510,7 @@
   overflow: hidden;
   border: 1px solid var(--denah-line);
   background: var(--denah-soft-bg);
+  max-width: 100%;
 }
 
 .denah-slider-img {
@@ -540,6 +575,7 @@
 
 .denah-panel-top {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: flex-start;
   gap: 12px;
@@ -736,6 +772,9 @@
   padding: 20px;
   display: grid;
   gap: 16px;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 .denah-section-heading {
