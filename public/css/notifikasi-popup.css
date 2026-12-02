@@ -1,0 +1,213 @@
+/**
+ * NAMA FILE: public/css/notifikasi-popup.css
+ * FUNGSI: Mengatur tampilan kartu pop up (toast) tunggal untuk hasil aksi dan notifikasi tersimpan di panel pemilik & pengelola.
+ * HALAMAN: Seluruh halaman panel pemilik dan pengelola.
+ * CARA MENGUBAH: Ubah variabel warna dan ukuran pada bagian :root di bawah ini.
+ */
+
+:root {
+    --popup-bg: var(--panel-white);
+    --popup-text: var(--panel-text);
+    --popup-accent: var(--panel-primary);
+    --popup-surface: var(--panel-bg);
+    --popup-sukses: var(--status-hijau);
+    --popup-error: var(--status-merah);
+    --popup-peringatan: var(--status-kuning);
+    --popup-info: var(--panel-primary);
+    --popup-teks-pemilik: 16px;
+    --popup-teks-pengelola: 18px;
+    --popup-tombol-min: 48px;
+    --popup-jarak-bawah-hp: 96px;
+}
+
+.notif-btn-60 {
+    min-height: 60px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.notif-kartu-item {
+    background-color: var(--popup-bg);
+    color: var(--popup-text);
+    border: 1px solid var(--popup-surface);
+}
+
+.notif-kartu-belum-dibaca {
+    border-left: 6px solid var(--popup-accent);
+}
+
+.notif-badge-ikon {
+    width: 52px;
+    height: 52px;
+    min-width: 52px;
+    border-radius: 14px;
+    background-color: var(--popup-surface);
+    color: var(--popup-accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 1.15rem;
+}
+
+.notif-saklar-besar {
+    width: 3.5rem !important;
+    height: 1.85rem !important;
+    cursor: pointer;
+}
+
+/* Wadah utama pop up di kanan bawah layar desktop */
+#wadah-popup {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 1080;
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 12px;
+    width: min(420px, calc(100vw - 32px));
+    max-width: 100%;
+    font-size: var(--popup-teks-pemilik);
+    pointer-events: none;
+}
+
+#wadah-popup[data-peran="pengelola"] {
+    font-size: var(--popup-teks-pengelola);
+}
+
+/* Di layar HP: selebar penuh di bagian bawah dan di atas menu bawah + safe area */
+@media (max-width: 991.98px) {
+    #wadah-popup {
+        left: 0;
+        right: 0;
+        bottom: calc(var(--popup-jarak-bawah-hp) + env(safe-area-inset-bottom, 0px));
+        width: 100%;
+        max-width: 100%;
+        padding: 0 12px;
+    }
+}
+
+.popup-kartu {
+    pointer-events: auto;
+    background-color: var(--popup-bg);
+    color: var(--popup-text);
+    border-radius: 16px;
+    padding: 16px 18px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.16);
+    border-left: 6px solid var(--popup-info);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.popup-kartu--sukses {
+    border-left-color: var(--popup-sukses);
+}
+
+.popup-kartu--error {
+    border-left-color: var(--popup-error);
+}
+
+.popup-kartu--peringatan {
+    border-left-color: var(--popup-peringatan);
+}
+
+.popup-kartu--info {
+    border-left-color: var(--popup-info);
+}
+
+.popup-baris-atas {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.popup-ikon {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    border-radius: 10px;
+    background-color: var(--popup-surface);
+    color: var(--popup-info);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.popup-kartu--sukses .popup-ikon {
+    color: var(--popup-sukses);
+}
+
+.popup-kartu--error .popup-ikon {
+    color: var(--popup-error);
+}
+
+.popup-kartu--peringatan .popup-ikon {
+    color: var(--popup-text);
+}
+
+.popup-konten {
+    flex: 1;
+    min-width: 0;
+}
+
+.popup-judul {
+    font-weight: 700;
+    font-size: 1em;
+    line-height: 1.35;
+    margin-bottom: 4px;
+    color: var(--popup-text);
+}
+
+.popup-pesan {
+    font-size: 0.95em;
+    line-height: 1.45;
+    margin: 0;
+    color: var(--popup-text);
+    word-break: break-word;
+}
+
+.popup-aksi-baris {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.popup-tombol {
+    min-height: var(--popup-tombol-min);
+    padding: 8px 16px;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 0.92em;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    border: 1px solid var(--popup-accent);
+}
+
+.popup-tombol--utama {
+    background-color: var(--popup-accent);
+    color: var(--popup-bg);
+}
+
+.popup-tombol--tutup {
+    background-color: var(--popup-bg);
+    color: var(--popup-text);
+    border-color: var(--popup-surface);
+}
+
+.popup-tombol:focus-visible {
+    outline: 3px solid var(--popup-accent);
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .popup-kartu {
+        transition: none !important;
+    }
+}

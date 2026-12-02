@@ -146,4 +146,13 @@ Route::middleware(['auth', 'wajibGantiPassword', 'isPemilik'])->prefix('pemilik'
 
     // DITAMBAHKAN TAHAP 9B: Halaman Log Aktivitas (hanya baca) untuk pemilik
     Route::get('/log-aktivitas', [LogAktivitasController::class, 'index'])->name('log');
+
+
+    // DITAMBAHKAN TAHAP 10B: Rute Notifikasi untuk Pengelola
+    Route::get('/notifikasi', [\App\Http\Controllers\Pemilik\NotifikasiController::class, 'index'])->name('notifikasi');
+    Route::get('/notifikasi/{id}/buka', [\App\Http\Controllers\Pemilik\NotifikasiController::class, 'buka'])->name('notifikasi.buka');
+    Route::post('/notifikasi/baca-semua', [\App\Http\Controllers\Pemilik\NotifikasiController::class, 'bacaSemua'])->name('notifikasi.baca_semua');
+    Route::get('/notifikasi/hitung', [\App\Http\Controllers\Pemilik\NotifikasiController::class, 'hitung'])->name('notifikasi.hitung')->middleware(['throttle:60,1', 'cache.headers:no_store,no_cache,must_revalidate,max_age=0']);
+    Route::get('/notifikasi/pengaturan', [\App\Http\Controllers\Pemilik\NotifikasiController::class, 'pengaturan'])->name('notifikasi.pengaturan');
+    Route::post('/notifikasi/pengaturan', [\App\Http\Controllers\Pemilik\NotifikasiController::class, 'simpanPengaturan'])->name('notifikasi.pengaturan.simpan');
 });

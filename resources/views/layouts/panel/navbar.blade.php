@@ -21,6 +21,30 @@
                 </li>
             @endif
 
+            {{-- ===== BAGIAN: LONCENG NOTIFIKASI PENGELOLA DI NAVBAR (DITAMBAHKAN TAHAP 10B) ===== --}}
+            @if(auth()->user()->isPengelola())
+                @php
+                    $jmlNotifPengelola = (int) ($jumlahNotifBelumDibaca ?? 0);
+                @endphp
+                <li class="nav-item">
+                    <a href="{{ route('pengelola.notifikasi') }}"
+                       aria-label="Notifikasi Pengelola"
+                       class="nav-link fs-5 fw-bold text-dark d-inline-flex align-items-center gap-2 px-3 py-2 rounded-pill notif-lonceng-link {{ request()->routeIs('pengelola.notifikasi*') ? 'text-primary' : '' }}">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                        </svg>
+                        <span>Notifikasi</span>
+                        <span class="badge rounded-pill bg-danger {{ $jmlNotifPengelola > 0 ? '' : 'd-none' }}"
+                              data-notif-badge
+                              data-notif-url="{{ route('pengelola.notifikasi.hitung') }}"
+                              data-notif-interval="{{ (int) config('kos.notifikasi.interval_popup_detik', 30) }}">
+                            {{ $jmlNotifPengelola > 9 ? '9+' : $jmlNotifPengelola }}
+                        </span>
+                    </a>
+                </li>
+            @endif
+
             <li class="nav-item dropdown">
                 <a class="nav-link dropdown-toggle fs-5 text-dark fw-medium" href="#" role="button" data-bs-toggle="dropdown">
                     {{ auth()->user()->nama_lengkap ?? 'Pengguna' }} ({{ ucfirst(auth()->user()->role) }})
@@ -39,8 +63,3 @@
         </ul>
     </div>
 </nav>
-
-{{-- ===== BAGIAN: SKRIP PEMBARUAN OTOMATIS LENCANA NOTIFIKASI PEMILIK (TAHAP 10) ===== --}}
-@if(auth()->user()->role === 'pemilik')
-    <script src="{{ asset('js/notifikasi.js') }}" defer></script>
-@endif

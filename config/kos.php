@@ -72,11 +72,10 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | DITAMBAHKAN TAHAP 10: Notifikasi Pemilik
+    | DITAMBAHKAN TAHAP 10 & 10B: Notifikasi Pemilik, Pengelola & Pop Up
     |--------------------------------------------------------------------------
-    | Mengatur kanal pengiriman notifikasi, jadwal pengingat rekap bulanan dan
-    | tunggakan mingguan, paginasi daftar notifikasi, serta interval polling
-    | lencana angka belum dibaca di halaman panel pemilik.
+    | Mengatur kanal pengiriman notifikasi, jadwal pengingat, batas hari,
+    | paginasi, serta pengaturan polling dan durasi pop up (toast).
     */
     'notifikasi' => [
         // Kanal pengiriman notifikasi bawaan (dapat ditambah kanal lain di masa depan, mis. FCM)
@@ -88,10 +87,35 @@ return [
         // Hari dalam seminggu untuk pengingat tunggakan (1 = Senin, 2 = Selasa, ..., 7 = Minggu)
         'hari_tunggakan' => 1,
 
+        // Jam harian pembuatan pengingat otomatis (format HH:MM, zona waktu Asia/Jakarta)
+        'jam_pengingat' => '07:00',
+
+        // Jumlah hari penghuni aktif masuk sebelum diingatkan bila belum ada pembayaran tercatat
+        'penghuni_baru_hari' => 3,
+
+        // Acuan hari pengingat booking sebelum berakhir (1 = H-1 / besok)
+        'booking_ingatkan_hari' => 1,
+
         // Jumlah kartu notifikasi yang ditampilkan per halaman
         'jumlah_per_halaman' => 20,
 
         // Interval pembaruan otomatis angka lencana notifikasi (dalam detik)
         'interval_polling_detik' => 60,
+
+        // Interval polling pop up notifikasi baru (dalam detik)
+        'interval_popup_detik' => 30,
+
+        // Lama tampil otomatis toast hasil aksi bertipe sukses (dalam detik)
+        'lama_toast_detik' => 8,
+
+        // Lama tampil otomatis pop up notifikasi tersimpan untuk pengelola (dalam detik)
+        'lama_popup_detik_pengelola' => 20,
+
+        // Lama tampil otomatis pop up notifikasi tersimpan untuk pemilik (dalam detik)
+        'lama_popup_detik_pemilik' => 12,
+
+        // Jumlah maksimal kartu pop up yang tampil bertumpuk bersamaan
+        'maks_popup' => 3,
+    
     ],
 ];

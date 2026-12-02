@@ -1,32 +1,49 @@
 <?php
 /**
- * NAMA FILE: KirimPengingatPemilik.php (DITAMBAHKAN TAHAP 10)
- * FUNGSI: Perintah artisan `kos:pengingat` untuk mengirim pengingat rekap bulanan dan tunggakan mingguan.
+ * NAMA FILE: KirimPengingatPemilik.php (DIPERBARUI TAHAP 10 & TAHAP 10B)
+ * FUNGSI: Perintah artisan `kos:pengingat` untuk mengirim pengingat rekap bulanan, tunggakan mingguan, dan pengingat harian pengelola.
  * HALAMAN: Dijadwalkan via routes/console.php atau dijalankan manual lewat terminal.
- * CARA MENGUBAH: Gunakan opsi `--paksa` saat pengujian manual tanpa menunggu tanggal/hari jadwal.
+ * CARA MENGUBAH: Gunakan opsi `--paksa` saat pengujian manual tanpa menunggu jam/tanggal jadwal.
  */
 
 namespace App\Console\Commands;
 
 use App\Services\PengingatPemilikService;
+use App\Services\PengingatPengelolaService;
+use Carbon\Carbon;
 use Illuminate\Console\Command;
 
 class KirimPengingatPemilik extends Command
 {
-    protected $signature = 'kos:pengingat {--paksa : Buat pengingat langsung tanpa menunggu tanggal rekap atau hari tunggakan}';
+    protected $signature = 'kos:pengingat {--paksa : Buat pengingat langsung tanpa menunggu jam, tanggal rekap, atau hari tunggakan}';
 
-    protected $description = 'Memeriksa dan membuat notifikasi pengingat rekap bulanan dan tunggakan mingguan untuk pemilik kos';
+    protected $description = 'Memeriksa dan membuat notifikasi pengingat untuk pemilik dan pengelola kos';
 
     /**
-     * Menjalankan proses pembuatan pengingat untuk seluruh akun pemilik.
-     * Alasan: Dipanggil otomatis setiap hari pukul 07:00 atau secara manual saat pengujian.
+     * Menjalankan proses pembuatan pengingat untuk akun pemilik dan pengelola.
+     * Alasan: Dipanggil terjadwal atau manual saat pengujian dengan dukungan opsi --paksa.
      */
-    public function handle(PengingatPemilikService $service): int
-    {
+    public function handle(
+        PengingatPemilikService $servicePemilik,
+        PengingatPengelolaService $servicePengelola
+    ): int {
         $paksa = (bool) $this->option('paksa');
-        $jumlah = $service->jalankanUntukSemuaPemilik($paksa);
 
-        $this->info("Pengecekan pengingat selesai. Notifikasi baru dibuat: {$jumlah}.");
+        // DITAMBAHKAN TAHAP 10B: Cek jam_pengingat bila tidak memakai --paksa
+        if (!$paksa) {
+            $jamTarget = (string) config('kos.notifikasi.jam_pengingat', '07:00');
+            $waktuSekarang = Carbon::now('Asia/Jakarta')->format('H:i');
+            if ($waktuSekarang < $jamTarget) {
+                $this->info("Belum mencapai jam pengingat ({$jamTarget} WIB). Gunakan --paksa untuk menjalankan sekarang.");
+                return self::SUCCESS;
+            }
+        }
+
+        $jumlahPemilik = $servicePemilik->jalankanUntukSemuaPemilik($paksa);
+        $jumlahPengelola = $servicePengelola->jalankanUntukSemuaPengelola($paksa);
+        $total = $jumlahPemilik + $jumlahPengelola;
+
+        $this->info("Pengecekan pengingat selesai. Pemilik: {$jumlahPemilik}, Pengelola: {$jumlahPengelola}, Total baru: {$total}.");
 
         return self::SUCCESS;
     }

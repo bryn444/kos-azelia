@@ -1,7 +1,7 @@
 {{--
   NAMA FILE: resources/views/pengelola/lainnya/index.blade.php
   FUNGSI: Halaman menu Lainnya pengelola berisi pengaturan akun, navigasi laporan/riwayat,
-          pengaturan tampilan tambahan (latar belakang), dan pengelolaan informasi kos publik.
+          notifikasi, pengaturan tampilan tambahan (latar belakang), dan pengelolaan informasi kos publik.
   HALAMAN: Panel Pengelola -> Lainnya (`/pengelola/lainnya`).
   CARA MENGUBAH:
   - Ubah label tombol "Atur latar belakang" pada bagian `DITAMBAHKAN TAHAP 6A` di kolom kanan.
@@ -17,7 +17,10 @@
         <div class="card border-0 shadow-sm rounded-4 p-4 bg-white text-center">
             <h3 class="fw-bold mb-3">Pengaturan Akun & Menu Pengelola</h3>
             <a href="{{ route('password.change') }}" class="btn btn-outline-primary btn-lg rounded-pill py-3 fw-bold mb-3 w-100">Ganti Kata Sandi</a>
-            
+
+            {{-- DITAMBAHKAN TAHAP 10B: Tautan Notifikasi pengelola --}}
+            <a href="{{ route('pengelola.notifikasi') }}" class="btn btn-outline-primary btn-lg rounded-pill py-3 fw-bold mb-3 w-100">Notifikasi</a>
+
             <!-- Tautan tambahan untuk pengelola -->
             <a href="{{ route('pengelola.laporan') }}" class="btn btn-outline-primary btn-lg rounded-pill py-3 fw-bold mb-3 w-100">Laporan Bulanan</a>
             <a href="{{ route('pengelola.tambahan_waktu.index') }}" class="btn btn-outline-primary btn-lg rounded-pill py-3 fw-bold mb-3 w-100">Riwayat Tambahan Waktu</a>
