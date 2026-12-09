@@ -1,8 +1,8 @@
 {{-- 
   NAMA FILE: resources/views/publik/kamar_detail.blade.php
-  FUNGSI: Menampilkan detail lengkap suatu kamar beserta galeri foto (tanpa data pribadi penghuni).
+  FUNGSI: Menampilkan detail lengkap suatu kamar dengan 1 foto standar bersama (tanpa data pribadi penghuni).
   HALAMAN: Halaman Detail Kamar (/kamar/{kamar}).
-  CARA MENGUBAH: Sesuaikan tata letak galeri atau tombol WhatsApp.
+  CARA MENGUBAH: Sesuaikan tata letak foto atau tombol WhatsApp.
 --}}
 @extends('layouts.publik')
 
@@ -16,21 +16,10 @@
 
     <div class="row g-5">
         <div class="col-lg-7">
-            {{-- Foto Utama --}}
+            {{-- Foto Utama Kamar (Standar Bersama) --}}
             <div class="mb-3" style="height: 400px; border-radius: 24px; overflow: hidden; background-color: #E5E7EB;">
                 <img src="{{ $kamar->sampul_url }}" alt="Kamar {{ $kamar->nomor_kamar }}" id="fotoUtama" class="w-100 h-100 object-fit-cover shadow-sm">
             </div>
-
-            {{-- Thumbnail Galeri Foto --}}
-            @if($kamar->fotos->count() > 1)
-                <div class="d-flex gap-2 overflow-auto pb-2">
-                    @foreach($kamar->fotos as $f)
-                        <button type="button" class="btn p-0 border-0 rounded-3 overflow-hidden thumb-btn" style="width: 80px; height: 80px; flex: 0 0 auto;" onclick="document.getElementById('fotoUtama').src='{{ $f->url }}'">
-                            <img src="{{ $f->url }}" alt="Thumbnail" class="w-100 h-100 object-fit-cover">
-                        </button>
-                    @endforeach
-                </div>
-            @endif
         </div>
 
         <div class="col-lg-5">

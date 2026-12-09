@@ -25,8 +25,8 @@ class DenahPublikService
         $lantaiConfig = config('denah.lantai', []);
         $viewbox = config('denah.viewbox', '0 0 560 670');
 
-        // Ambil hanya kamar yang memiliki denah_slot terisi dan eager load fotos serta penghuniAktif (tanpa N+1)
-        $kamarsModel = Kamar::with(['fotos', 'penghuniAktif'])
+        // Ambil hanya kamar yang memiliki denah_slot terisi dan eager load penghuniAktif (tanpa N+1)
+        $kamarsModel = Kamar::with(['penghuniAktif'])
             ->whereNotNull('denah_slot')
             ->where('denah_slot', '!=', '')
             ->orderBy('nomor_kamar', 'asc')
@@ -122,15 +122,8 @@ class DenahPublikService
             $fasilitasKamar = is_array($fasilitasDefault) ? array_values($fasilitasDefault) : [];
         }
 
-        // Susun daftar URL foto dari relasi yang sudah di-eager load
-        $urlsFoto = [];
-        if ($kamar->relationLoaded('fotos')) {
-            foreach ($kamar->fotos as $foto) {
-                if (!empty($foto->url)) {
-                    $urlsFoto[] = (string) $foto->url;
-                }
-            }
-        }
+        // Semua kamar memakai 1 foto standar yang sama
+        $urlsFoto = [$kamar->sampul_url];
 
         // DAFTAR PUTIH EKSPLISIT: hanya kolom yang diizinkan untuk calon penghuni
         return [

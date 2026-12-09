@@ -77,22 +77,12 @@ class Kamar extends Model
     }
 
     /**
-     * Accessor untuk mendapatkan URL sampul atau placeholder.
-     * Alasan: Menghindari gambar rusak bila kamar belum memiliki foto.
+     * Accessor untuk mendapatkan URL foto kamar bersama.
+     * Alasan: Semua kamar menggunakan 1 foto standar yang sama.
      */
     public function getSampulUrlAttribute(): string
     {
-        // DITAMBAHKAN REVISI KAMAR 1: Gunakan relasi yang sudah di-load bila ada untuk mencegah query N+1
-        if ($this->relationLoaded('sampul') && $this->sampul) {
-            return $this->sampul->url;
-        }
-        if ($this->relationLoaded('fotos')) {
-            $fotoPertama = $this->fotos->first();
-            return $fotoPertama ? $fotoPertama->url : asset('img/kamar-placeholder.svg');
-        }
-
-        $fotoSampul = $this->sampul()->first() ?? $this->fotos()->first();
-        return $fotoSampul ? $fotoSampul->url : asset('img/kamar-placeholder.svg');
+        return asset('img/kamar-standar.jpg');
     }
 
     /**

@@ -20,41 +20,31 @@ use Illuminate\Http\Request;
 class PublikController extends Controller
 {
     /**
-     * Menampilkan beranda publik dengan satu kamar unggulan (beserta daftar fotonya),
+     * Menampilkan beranda publik dengan satu kamar unggulan,
      * data denah kamar publik, dan informasi kos.
-     * Alasan: Slider hero menggeser foto kamar unggulan, sementara bagian denah menampilkan ketersediaan kamar per lantai.
+     * Alasan: Menampilkan foto kamar standar pada bagian hero dan informasi ketersediaan kamar di beranda.
      */
     public function index(LatarBerandaService $latarBerandaService, DenahPublikService $denahPublikService)
     {
-        // DITAMBAHKAN TAHAP 7: Batas maksimal foto pada slider hero kamar unggulan
-        $maksFotoHero = 6;
-
-        // DITAMBAHKAN TAHAP 7: Mengambil kamar unggulan pertama (urut nomor_kamar naik) yang punya minimal 1 foto
-        $kamarHero = Kamar::with(['fotos', 'sampul'])
-            ->unggulan()
-            ->has('fotos')
+        // Mengambil kamar unggulan pertama (urut nomor_kamar naik)
+        $kamarHero = Kamar::unggulan()
             ->orderBy('nomor_kamar', 'asc')
             ->first();
 
-        // DITAMBAHKAN TAHAP 7: Menyiapkan maksimal 6 foto (url & teks alt) untuk slider hero kanan
+        // Menyiapkan foto standar kamar untuk tampilan hero kanan
         $fotoHero = [];
         if ($kamarHero) {
-            foreach ($kamarHero->fotos->take($maksFotoHero) as $idx => $foto) {
-                $keterangan = $foto->keterangan ?: ('Kamar ' . $kamarHero->nomor_kamar);
-                $fotoHero[] = [
-                    'url' => $foto->url,
-                    'alt' => $keterangan . ' - Foto ' . ($idx + 1),
-                ];
-            }
+            $fotoHero[] = [
+                'url' => $kamarHero->sampul_url,
+                'alt' => 'Kamar ' . $kamarHero->nomor_kamar . ' - Foto Kamar',
+            ];
         }
 
         // Mengambil kamar lainnya (non-unggulan, atau semua jika unggulan kosong)
-        $kamarLainnyas = Kamar::with(['fotos', 'sampul'])
-            ->where('unggulan', false)
-            ->get();
+        $kamarLainnyas = Kamar::where('unggulan', false)->get();
 
         if ($kamarLainnyas->isEmpty()) {
-            $kamarLainnyas = Kamar::with(['fotos', 'sampul'])->get();
+            $kamarLainnyas = Kamar::all();
         }
 
         $informasis = InformasiKos::all();
@@ -83,7 +73,6 @@ class PublikController extends Controller
      */
     public function showKamar(Kamar $kamar)
     {
-        $kamar->load('fotos');
         return view('publik.kamar_detail', compact('kamar'));
     }
 

@@ -1,7 +1,7 @@
 <?php
 /**
- * NAMA FILE: KamarController.php (DIPERBARUI TAHAP 5A, TAHAP 8, TAHAP 9A, TAHAP 9B, REVISI KAMAR 1 & REVISI KAMAR 2)
- * FUNGSI: Mengelola CRUD kamar, penempatan denah, fasilitas, status booking, foto, dan log aktivitas.
+ * NAMA FILE: KamarController.php (DIPERBARUI TAHAP 5A, TAHAP 8, TAHAP 9A, TAHAP 9B, REVISI KAMAR 1, REVISI KAMAR 2 & FOTO TUNGGAL)
+ * FUNGSI: Mengelola CRUD kamar, penempatan denah, fasilitas, status booking, foto tunggal kamar, dan log aktivitas.
  * HALAMAN: Panel Pengelola - Modul Kamar.
  * CARA MENGUBAH: Sesuaikan batas aturan pada config/kos.php dan config/denah.php.
  */
@@ -26,7 +26,7 @@ class KamarController extends Controller
      */
     public function index(Request $request)
     {
-        $kamars = Kamar::with(['penghuniAktif', 'fotos', 'sampul'])->orderBy('nomor_kamar')->get();
+        $kamars = Kamar::with(['penghuniAktif'])->orderBy('nomor_kamar')->get();
 
         $jumlahTidakSesuai = $kamars->filter(function (Kamar $k) {
             return $k->status !== $k->statusSeharusnya();
@@ -45,15 +45,8 @@ class KamarController extends Controller
                 ? $k->fasilitas
                 : ($infoLantai['fasilitas_default'] ?? []);
 
-            $urlsFoto = $k->fotos
-                ? $k->fotos->map(function (KamarFoto $foto) {
-                    return $foto->url;
-                })->filter()->values()->all()
-                : [];
-
-            if (empty($urlsFoto)) {
-                $urlsFoto = [$k->sampul_url];
-            }
+            // Semua kamar menggunakan 1 foto standar yang sama
+            $urlsFoto = [$k->sampul_url];
 
             return [
                 'id' => $k->id,
@@ -148,7 +141,6 @@ class KamarController extends Controller
             'booking_sampai' => "nullable|date|after_or_equal:{$hariIni}|before_or_equal:{$batasMaksBooking}",
             'booking_catatan' => 'nullable|string|max:150',
             'unggulan' => 'nullable|boolean',
-            'fotos.*' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ], [
             'nomor_kamar.required' => 'Nomor kamar wajib diisi.',
             'nomor_kamar.unique' => 'Nomor kamar sudah terdaftar.',
@@ -165,8 +157,6 @@ class KamarController extends Controller
             'booking_sampai.after_or_equal' => 'Tanggal batas booking minimal hari ini.',
             'booking_sampai.before_or_equal' => "Tanggal batas booking maksimal {$bookingMaksHari} hari dari hari ini.",
             'booking_catatan.max' => 'Catatan booking maksimal 150 karakter.',
-            'fotos.*.image' => 'File yang diunggah harus berupa gambar.',
-            'fotos.*.max' => 'Setiap foto maksimal berukuran 2 MB.',
         ]);
 
         // DITAMBAHKAN REVISI KAMAR 1: Validasi kecocokan lantai dan slot denah di server
@@ -221,15 +211,6 @@ class KamarController extends Controller
         }
 
         $isUnggulan = $request->has('unggulan') && $request->input('unggulan') == '1';
-        $uploadedFiles = $request->file('fotos', []);
-
-        if (count($uploadedFiles) > 6) {
-            return back()->withInput()->with('error', 'Maksimal Anda hanya dapat mengunggah 6 foto dalam satu waktu.');
-        }
-
-        if ($isUnggulan && count($uploadedFiles) === 0) {
-            return back()->withInput()->with('error', 'Kamar unggulan harus memiliki minimal 1 foto.');
-        }
 
         if ($isUnggulan) {
             $totalUnggulan = Kamar::where('unggulan', true)->count();
@@ -248,7 +229,6 @@ class KamarController extends Controller
             $bookingSampai,
             $bookingCatatan,
             $isUnggulan,
-            $uploadedFiles,
             &$kamarBaru
         ) {
             $kamar = Kamar::create([
@@ -264,15 +244,6 @@ class KamarController extends Controller
                 'ukuran' => isset($validated['ukuran']) && trim($validated['ukuran']) !== '' ? trim($validated['ukuran']) : null,
                 'unggulan' => $isUnggulan,
             ]);
-
-            foreach ($uploadedFiles as $index => $file) {
-                $path = $file->store('kamar', 'public');
-                $kamar->fotos()->create([
-                    'path' => $path,
-                    'urutan' => $index,
-                    'is_sampul' => ($index === 0),
-                ]);
-            }
 
             $kamarBaru = $kamar;
         });
@@ -295,12 +266,12 @@ class KamarController extends Controller
     }
 
     /**
-     * Menampilkan form ubah kamar beserta galeri foto, batas tarif, denah, fasilitas, dan status booking.
+     * Menampilkan form ubah kamar beserta batas tarif, denah, fasilitas, dan status booking.
      * Alasan: Pengelola dapat mengubah detail kamar dengan slot bebas dan aturan booking yang aman.
      */
     public function edit(Kamar $kamar)
     {
-        $kamar->load(['fotos', 'penghuniAktif']);
+        $kamar->load(['penghuniAktif']);
         $tarifMin = (int) config('kos.aturan.tarif_min', 100000);
         $tarifMaks = (int) config('kos.aturan.tarif_maks', 5000000);
         $tarifUbahPersen = (float) config('kos.aturan.tarif_ubah_persen', 30);
@@ -362,7 +333,6 @@ class KamarController extends Controller
             'booking_catatan' => 'nullable|string|max:150',
             'unggulan' => 'nullable|boolean',
             'yakin_tarif_berubah' => 'nullable|accepted',
-            'fotos.*' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ], [
             'nomor_kamar.required' => 'Nomor kamar wajib diisi.',
             'lantai_denah.in' => 'Pilihan lantai denah tidak valid.',
@@ -378,7 +348,6 @@ class KamarController extends Controller
             'booking_sampai.after_or_equal' => 'Tanggal batas booking minimal hari ini.',
             'booking_sampai.before_or_equal' => "Tanggal batas booking maksimal {$bookingMaksHari} hari dari hari ini.",
             'booking_catatan.max' => 'Catatan booking maksimal 150 karakter.',
-            'fotos.*.max' => 'Setiap foto maksimal berukuran 2 MB.',
         ]);
 
         // DITAMBAHKAN REVISI KAMAR 1: Validasi kecocokan lantai dan slot denah di server
@@ -456,18 +425,6 @@ class KamarController extends Controller
         }
 
         $isUnggulan = $request->has('unggulan') && $request->input('unggulan') == '1';
-        $newFiles = $request->file('fotos', []);
-
-        $jumlahFotoAktif = $kamar->fotos()->count();
-        $totalSetelahTambah = $jumlahFotoAktif + count($newFiles);
-
-        if ($totalSetelahTambah > 6) {
-            return back()->withInput()->with('error', 'Total foto kamar tidak boleh melebihi 6 buah.');
-        }
-
-        if ($isUnggulan && $totalSetelahTambah === 0) {
-            return back()->withInput()->with('error', 'Kamar unggulan harus memiliki minimal 1 foto.');
-        }
 
         if ($isUnggulan && !$kamar->unggulan) {
             $totalUnggulan = Kamar::where('unggulan', true)->count();
@@ -477,7 +434,6 @@ class KamarController extends Controller
         }
 
         $dataLama = $kamar->toArray();
-        $jumlahFotoDitambah = count($newFiles);
 
         DB::transaction(function () use (
             $kamar,
@@ -488,8 +444,7 @@ class KamarController extends Controller
             $bookingSampai,
             $bookingCatatan,
             $tarifBaru,
-            $isUnggulan,
-            $newFiles
+            $isUnggulan
         ) {
             $kamar->update([
                 'nomor_kamar' => $validated['nomor_kamar'],
@@ -503,38 +458,10 @@ class KamarController extends Controller
                 'ukuran' => isset($validated['ukuran']) && trim($validated['ukuran']) !== '' ? trim($validated['ukuran']) : null,
                 'unggulan' => $isUnggulan,
             ]);
-
-            $lastUrutan = $kamar->fotos()->max('urutan') ?? -1;
-            $adaSampul = $kamar->fotos()->where('is_sampul', true)->exists();
-
-            foreach ($newFiles as $index => $file) {
-                $path = $file->store('kamar', 'public');
-                $isSampulBaru = (!$adaSampul && $index === 0);
-                if ($isSampulBaru) {
-                    $adaSampul = true;
-                }
-
-                $kamar->fotos()->create([
-                    'path' => $path,
-                    'urutan' => ++$lastUrutan,
-                    'is_sampul' => $isSampulBaru,
-                ]);
-            }
         });
 
         $kamar->refresh();
         $pelaku = auth()->user()->nama_lengkap ?? 'Pengelola';
-
-        // DITAMBAHKAN TAHAP 9B: Catat penambahan foto kamar jika ada foto baru diunggah
-        if ($jumlahFotoDitambah > 0) {
-            LogAktivitasService::catat(
-                'kamar_foto_tambah',
-                "{$pelaku} menambah {$jumlahFotoDitambah} foto untuk kamar {$kamar->nomor_kamar}",
-                $kamar,
-                ['jumlah_foto' => $jumlahFotoAktif],
-                ['jumlah_foto' => $jumlahFotoAktif + $jumlahFotoDitambah]
-            );
-        }
 
         // DITAMBAHKAN TAHAP 9B: Catat perubahan data kamar
         LogAktivitasService::catat(
@@ -611,8 +538,7 @@ class KamarController extends Controller
     }
 
     /**
-     * Menghapus foto spesifik dari suatu kamar.
-     * Alasan: Membersihkan file fisik dan baris foto kamar yang tidak lagi diperlukan.
+     * Menghapus foto spesifik dari suatu kamar (dipertahankan demi kompatibilitas rute).
      */
     public function hapusFoto(Kamar $kamar, KamarFoto $foto)
     {
@@ -622,28 +548,13 @@ class KamarController extends Controller
 
         $dataFotoLama = $foto->toArray();
 
-        DB::transaction(function () use ($kamar, $foto) {
-            if (Storage::disk('public')->exists($foto->path)) {
+        DB::transaction(function () use ($foto) {
+            if ($foto->path && Storage::disk('public')->exists($foto->path)) {
                 Storage::disk('public')->delete($foto->path);
             }
-
-            $wasSampul = $foto->is_sampul;
             $foto->delete();
-
-            if ($wasSampul) {
-                $fotoPengganti = $kamar->fotos()->first();
-                if ($fotoPengganti) {
-                    $fotoPengganti->update(['is_sampul' => true]);
-                }
-            }
-
-            if ($kamar->fotos()->count() === 0 && $kamar->unggulan) {
-                $kamar->update(['unggulan' => false]);
-                session()->flash('sukses', 'Foto dihapus. Kamar tidak lagi unggulan karena tidak punya foto.');
-            }
         });
 
-        // DITAMBAHKAN TAHAP 9B: Catat penghapusan foto kamar
         $pelaku = auth()->user()->nama_lengkap ?? 'Pengelola';
         LogAktivitasService::catat(
             'kamar_foto_hapus',
@@ -657,8 +568,7 @@ class KamarController extends Controller
     }
 
     /**
-     * Menetapkan foto tertentu sebagai sampul utama kamar.
-     * Alasan: Menentukan gambar utama kamar yang tampil di daftar maupun halaman publik.
+     * Menetapkan foto tertentu sebagai sampul utama kamar (dipertahankan demi kompatibilitas rute).
      */
     public function jadikanSampul(Kamar $kamar, KamarFoto $foto)
     {
@@ -685,13 +595,12 @@ class KamarController extends Controller
             return redirect()->route('pengelola.kamar.edit', $kamar->id)->with('error', $alasanTolak);
         }
 
-        $kamar->loadCount('fotos');
         return view('pengelola.kamar.konfirmasi_hapus', compact('kamar'));
     }
 
     /**
-     * Menghapus data kamar dalam transaksi DB lalu menghapus file fotonya dari disk public.
-     * Alasan: Menjaga konsistensi database dan membersihkan file fisik setelah transaksi sukses.
+     * Menghapus data kamar dalam transaksi DB.
+     * Alasan: Menjaga konsistensi database dan membersihkan file foto lama bila ada.
      */
     public function destroy(Kamar $kamar)
     {
