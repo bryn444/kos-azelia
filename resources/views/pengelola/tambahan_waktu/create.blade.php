@@ -8,6 +8,18 @@
         <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
             <h2 class="fw-bold mb-4">Beri Tambahan Waktu Pembayaran</h2>
 
+            {{-- ===== BAGIAN: RINGKASAN GALAT (DITAMBAHKAN: agar alasan gagal simpan selalu terlihat) ===== --}}
+            @if ($errors->any())
+                <div class="alert alert-danger rounded-4 fs-5" role="alert">
+                    <div class="fw-bold mb-2">Tambahan waktu belum tersimpan. Periksa hal berikut:</div>
+                    <ul class="mb-0">
+                        @foreach ($errors->all() as $pesan)
+                            <li>{{ $pesan }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+
             <form action="{{ route('pengelola.tambahan_waktu.konfirmasi', $penghuni->id) }}" method="POST">
                 @csrf
                 <div class="bg-light p-4 rounded-4 mb-4 fs-5">

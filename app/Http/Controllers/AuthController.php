@@ -71,6 +71,7 @@ class AuthController extends Controller
             $request->session()->regenerate();
 
             $user = Auth::user();
+            $peran = $this->ambilPeranPengguna($user);
 
             // DITAMBAHKAN TAHAP 9B: Catat login berhasil
             LogAktivitasService::catat(
@@ -78,7 +79,7 @@ class AuthController extends Controller
                 "{$user->nama_lengkap} berhasil masuk ke sistem",
                 $user,
                 null,
-                ['username' => $user->username, 'peran' => $user->peran]
+                ['username' => $user->username, 'peran' => $peran]
             );
 
             if ((bool) $user->wajib_ganti_password) {
@@ -87,8 +88,18 @@ class AuthController extends Controller
                     ->with('peringatan_sandi', 'Demi keamanan, ganti kata sandi bawaan terlebih dahulu.');
             }
 
-            if ($user->peran === 'pemilik') {
+            $intended = $request->session()->pull('url.intended');
+
+            if ($peran === 'pemilik') {
+                if ($intended && str_contains($intended, '/pemilik/')) {
+                    return redirect()->to($intended);
+                }
+
                 return redirect()->route('pemilik.rekap');
+            }
+
+            if ($intended && str_contains($intended, '/pengelola/')) {
+                return redirect()->to($intended);
             }
 
             return redirect()->route('pengelola.beranda');
@@ -216,11 +227,30 @@ class AuthController extends Controller
             $user
         );
 
-        if ($user->peran === 'pemilik') {
+        if ($this->ambilPeranPengguna($user) === 'pemilik') {
             return redirect()->route('pemilik.rekap')->with('sukses', 'Kata sandi berhasil diperbarui.');
         }
 
         return redirect()->route('pengelola.beranda')->with('sukses', 'Kata sandi berhasil diperbarui.');
+    }
+
+    /**
+     * Mengambil peran pengguna secara konsisten baik dari method helper maupun atribut role/peran.
+     * Alasan: Menghindari redirect salah halaman bila atribut peran pada model menggunakan nama kolom berbeda.
+     */
+    private function ambilPeranPengguna($user): string
+    {
+        if (!$user) {
+            return 'pengelola';
+        }
+
+        if (method_exists($user, 'isPemilik') && $user->isPemilik()) {
+            return 'pemilik';
+        }
+
+        $nilai = $user->role ?? $user->peran ?? 'pengelola';
+
+        return Str::lower((string) $nilai);
     }
 
     /**

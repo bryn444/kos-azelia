@@ -13,7 +13,7 @@ class JatuhTempoService
      */
     public function hitungJatuhTempo(string $tanggalMasuk, int $periodeKe = 1): Carbon
     {
-        $masuk = Carbon::parse($tanggalMasuk);
+        $masuk = Carbon::parse($tanggalMasuk, 'Asia/Jakarta')->startOfDay();
         return $masuk->copy()->addMonths($periodeKe)->subDay();
     }
 
@@ -22,10 +22,9 @@ class JatuhTempoService
      */
     public function hitungStatusPenghuni(Penghuni $penghuni): array
     {
-        $today = Carbon::today();
-        $tanggalMasuk = Carbon::parse($penghuni->tanggal_masuk);
+        $today = Carbon::today('Asia/Jakarta');
+        $tanggalMasuk = Carbon::parse($penghuni->tanggal_masuk, 'Asia/Jakarta')->startOfDay();
 
-        // Perbaikan: diffInMonths dipanggil dari instance $tanggalMasuk
         $periodeKe = max(1, (int) ceil($tanggalMasuk->diffInDays($today) / 30));
 
         // Cek apakah ada tambahan waktu yang aktif
@@ -37,26 +36,34 @@ class JatuhTempoService
         // Hitung jatuh tempo normal terdekat
         $jatuhTempo = $this->hitungJatuhTempo($penghuni->tanggal_masuk, $periodeKe);
 
-        if ($tambahanWaktu && Carbon::parse($tambahanWaktu->tanggal_jatuh_tempo_baru)->gte($today)) {
-            $effectiveJatuhTempo = Carbon::parse($tambahanWaktu->tanggal_jatuh_tempo_baru);
-        } else {
-            $effectiveJatuhTempo = $jatuhTempo;
-        }
+        // Cek pembayaran aktif (tidak dibatalkan) pada jatuh tempo periode saat ini maupun periode sebelumnya
+        $jatuhTempoPeriodeLalu = $periodeKe > 1
+            ? $this->hitungJatuhTempo($penghuni->tanggal_masuk, $periodeKe - 1)
+            : null;
 
-        // Cek apakah sudah ada pembayaran yang valid (tidak dibatalkan) untuk jatuh tempo ini
         $pembayaranLunas = $penghuni->pembayaran()
             ->whereNull('dibatalkan_pada')
-            ->where('tanggal_jatuh_tempo', $jatuhTempo->toDateString())
+            ->whereIn('tanggal_jatuh_tempo', array_filter([
+                $jatuhTempo->toDateString(),
+                $jatuhTempoPeriodeLalu?->toDateString(),
+            ]))
             ->exists();
 
         if ($pembayaranLunas) {
+            $jatuhTempoBerikutnya = $this->hitungJatuhTempo($penghuni->tanggal_masuk, $periodeKe + 1);
             return [
                 'kode' => 'lunas',
                 'label' => 'Lunas',
                 'warna' => 'hijau',
-                'jatuh_tempo' => $effectiveJatuhTempo->format('d-m-Y'),
+                'jatuh_tempo' => $jatuhTempoBerikutnya->format('d-m-Y'),
                 'keterangan' => 'Pembayaran bulan ini telah lunas.'
             ];
+        }
+
+        if ($tambahanWaktu && Carbon::parse($tambahanWaktu->tanggal_jatuh_tempo_baru, 'Asia/Jakarta')->gte($today)) {
+            $effectiveJatuhTempo = Carbon::parse($tambahanWaktu->tanggal_jatuh_tempo_baru, 'Asia/Jakarta')->startOfDay();
+        } else {
+            $effectiveJatuhTempo = $jatuhTempo;
         }
 
         if ($tambahanWaktu && $tambahanWaktu->is_aktif) {
@@ -64,8 +71,8 @@ class JatuhTempoService
                 'kode' => 'tambahan_waktu',
                 'label' => 'Diberi Tambahan Waktu',
                 'warna' => 'kuning',
-                'jatuh_tempo' => Carbon::parse($tambahanWaktu->tanggal_jatuh_tempo_baru)->format('d-m-Y'),
-                'keterangan' => 'Tambahan waktu hingga ' . Carbon::parse($tambahanWaktu->tanggal_jatuh_tempo_baru)->format('d M Y') . ' (' . $tambahanWaktu->alasan . ')'
+                'jatuh_tempo' => Carbon::parse($tambahanWaktu->tanggal_jatuh_tempo_baru, 'Asia/Jakarta')->format('d-m-Y'),
+                'keterangan' => 'Tambahan waktu hingga ' . Carbon::parse($tambahanWaktu->tanggal_jatuh_tempo_baru, 'Asia/Jakarta')->format('d M Y') . ' (' . $tambahanWaktu->alasan . ')'
             ];
         }
 

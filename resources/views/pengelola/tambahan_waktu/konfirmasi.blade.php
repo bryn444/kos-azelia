@@ -22,7 +22,7 @@
 
                 <div class="bg-light border rounded-4 p-4 mb-4 fs-5">
                     <div class="mb-2">Nama Penghuni: <strong>{{ $penghuni->nama_lengkap }}</strong></div>
-                    <div class="mb-2">Kamar: <strong>Kamar {{ $penghuni->kamar->nomor_kamar }}</strong></div>
+                    <div class="mb-2">Kamar: <strong>{{ !empty($penghuni->kamar?->nomor_kamar) ? 'Kamar ' . $penghuni->kamar->nomor_kamar : '-' }}</strong></div>
                     <div class="mb-2">Jatuh Tempo Semula: <strong>{{ $jatuhTempoSemula->format('d-m-Y') }}</strong></div>
                     <div class="mb-2">Tenggat Pembayaran Baru: <strong class="text-primary">{{ \Carbon\Carbon::parse($tenggatBaru)->format('d-m-Y') }}</strong></div>
                     <div class="mb-2">Selisih Waktu: <strong class="text-success">+{{ $selisihHari }} hari</strong></div>

@@ -20,7 +20,6 @@ use App\Http\Controllers\Pemilik\RekapController;
 use App\Http\Controllers\Pemilik\BelumBayarController;
 use App\Http\Controllers\Pemilik\RiwayatController;
 use App\Http\Controllers\Pemilik\LainnyaController;
-use App\Http\Controllers\Pemilik\TampilanController;
 use App\Http\Controllers\Publik\PublikController;
 
 // 1. Rute Publik (Calon Penghuni)
@@ -115,6 +114,14 @@ Route::middleware(['auth', 'wajibGantiPassword', 'isPengelola'])->prefix('pengel
 
     // DITAMBAHKAN TAHAP 9B: Halaman Log Aktivitas (hanya baca) untuk pengelola
     Route::get('/log-aktivitas', [LogAktivitasController::class, 'index'])->name('log');
+
+    // DITAMBAHKAN TAHAP 10B: Rute Notifikasi untuk Pengelola
+    Route::get('/notifikasi', [\App\Http\Controllers\Pemilik\NotifikasiController::class, 'index'])->name('notifikasi');
+    Route::get('/notifikasi/{id}/buka', [\App\Http\Controllers\Pemilik\NotifikasiController::class, 'buka'])->name('notifikasi.buka');
+    Route::post('/notifikasi/baca-semua', [\App\Http\Controllers\Pemilik\NotifikasiController::class, 'bacaSemua'])->name('notifikasi.baca_semua');
+    Route::get('/notifikasi/hitung', [\App\Http\Controllers\Pemilik\NotifikasiController::class, 'hitung'])->name('notifikasi.hitung')->middleware(['throttle:60,1', 'cache.headers:no_store,no_cache,must_revalidate,max_age=0']);
+    Route::get('/notifikasi/pengaturan', [\App\Http\Controllers\Pemilik\NotifikasiController::class, 'pengaturan'])->name('notifikasi.pengaturan');
+    Route::post('/notifikasi/pengaturan', [\App\Http\Controllers\Pemilik\NotifikasiController::class, 'simpanPengaturan'])->name('notifikasi.pengaturan.simpan');
 });
 
 // 4. Rute Panel Pemilik (Ibu Endang Supriyatin)
@@ -134,11 +141,6 @@ Route::middleware(['auth', 'wajibGantiPassword', 'isPemilik'])->prefix('pemilik'
     Route::get('/notifikasi/pengaturan', [\App\Http\Controllers\Pemilik\NotifikasiController::class, 'pengaturan'])->name('notifikasi.pengaturan');
     Route::post('/notifikasi/pengaturan', [\App\Http\Controllers\Pemilik\NotifikasiController::class, 'simpanPengaturan'])->name('notifikasi.pengaturan.simpan');
 
-    // Modul Tampilan Latar Pemilik
-    Route::get('/tampilan', [TampilanController::class, 'index'])->name('tampilan');
-    Route::post('/tampilan/simpan', [TampilanController::class, 'simpan'])->name('tampilan.simpan');
-    Route::post('/tampilan/reset', [TampilanController::class, 'reset'])->name('tampilan.reset');
-
     // Modul Laporan Pemilik
     Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan');
     Route::get('/laporan/pdf', [LaporanController::class, 'downloadPdf'])->name('laporan.pdf');
@@ -146,13 +148,4 @@ Route::middleware(['auth', 'wajibGantiPassword', 'isPemilik'])->prefix('pemilik'
 
     // DITAMBAHKAN TAHAP 9B: Halaman Log Aktivitas (hanya baca) untuk pemilik
     Route::get('/log-aktivitas', [LogAktivitasController::class, 'index'])->name('log');
-
-
-    // DITAMBAHKAN TAHAP 10B: Rute Notifikasi untuk Pengelola
-    Route::get('/notifikasi', [\App\Http\Controllers\Pemilik\NotifikasiController::class, 'index'])->name('notifikasi');
-    Route::get('/notifikasi/{id}/buka', [\App\Http\Controllers\Pemilik\NotifikasiController::class, 'buka'])->name('notifikasi.buka');
-    Route::post('/notifikasi/baca-semua', [\App\Http\Controllers\Pemilik\NotifikasiController::class, 'bacaSemua'])->name('notifikasi.baca_semua');
-    Route::get('/notifikasi/hitung', [\App\Http\Controllers\Pemilik\NotifikasiController::class, 'hitung'])->name('notifikasi.hitung')->middleware(['throttle:60,1', 'cache.headers:no_store,no_cache,must_revalidate,max_age=0']);
-    Route::get('/notifikasi/pengaturan', [\App\Http\Controllers\Pemilik\NotifikasiController::class, 'pengaturan'])->name('notifikasi.pengaturan');
-    Route::post('/notifikasi/pengaturan', [\App\Http\Controllers\Pemilik\NotifikasiController::class, 'simpanPengaturan'])->name('notifikasi.pengaturan.simpan');
 });

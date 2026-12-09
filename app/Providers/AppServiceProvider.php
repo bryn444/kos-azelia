@@ -10,8 +10,14 @@ namespace App\Providers;
 
 use App\Models\InformasiKos;
 use App\Models\Kamar;
+use App\Models\Pembayaran;
+use App\Models\Penghuni;
+use App\Models\TambahanWaktu;
 use App\Observers\InformasiKosObserver;
 use App\Observers\KamarUnggulanObserver;
+use App\Observers\PembayaranObserver;
+use App\Observers\PenghuniObserver;
+use App\Observers\TambahanWaktuObserver;
 use App\Services\PengingatPemilikService;
 use App\Services\PengingatPengelolaService;
 use Carbon\Carbon;
@@ -43,6 +49,12 @@ class AppServiceProvider extends ServiceProvider
 
         // DITAMBAHKAN TAHAP 10B: Mendaftarkan observer kamar unggulan terisi untuk pengelola
         Kamar::observe(KamarUnggulanObserver::class);
+
+        // DIKEMBALIKAN: observer notifikasi Tahap 10 yang terhapus saat file ini ditulis ulang di Tahap 10B.
+        // Tanpa tiga baris ini, pemilik tidak menerima notifikasi pembayaran, penghuni, dan tambahan waktu.
+        Penghuni::observe(PenghuniObserver::class);
+        Pembayaran::observe(PembayaranObserver::class);
+        TambahanWaktu::observe(TambahanWaktuObserver::class);
 
         // DITAMBAHKAN TAHAP 10B: View composer pada layouts.panel.main sebagai pemicu cadangan harian & jumlah notif
         View::composer('layouts.panel.main', function ($view) {
