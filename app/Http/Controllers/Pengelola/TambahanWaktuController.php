@@ -97,7 +97,10 @@ class TambahanWaktuController extends Controller
         $validator = Validator::make($request->all(), [
             'tanggal_jatuh_tempo_baru' => "required|date|after_or_equal:{$tanggalMinimal}|before_or_equal:{$tanggalMaksimal}",
             'alasan' => 'required|string|max:500',
-            'konfirmasi_duplikat_aktif' => 'nullable|accepted',
+            // PERBAIKAN: sebelumnya 'nullable|accepted'. Aturan 'accepted' selalu dianggap WAJIB oleh Laravel
+            // (nullable tidak membantu), sehingga SETIAP simpan tanpa centang selalu ditolak.
+            // Centang hanya muncul bila sudah ada tambahan waktu aktif, dan itu dicek manual di bawah.
+            'konfirmasi_duplikat_aktif' => 'nullable|boolean',
         ], [
             'tanggal_jatuh_tempo_baru.required' => 'Tanggal tenggat baru wajib diisi.',
             'tanggal_jatuh_tempo_baru.after_or_equal' => 'Tenggat baru harus setelah jatuh tempo semula (' . $jatuhTempoSemula->format('d-m-Y') . ').',
