@@ -1,6 +1,6 @@
 <?php
 /**
- * NAMA FILE: PembayaranController.php (DIPERBARUI TAHAP 9A & PERBAIKAN TANGGAL/RUTE)
+ * NAMA FILE: PembayaranController.php (DIPERBARUI TAHAP 9A & PERBAIKAN TANGGAL/RUTE/SESSION)
  * FUNGSI: Mengelola pencatatan pembayaran tunai dengan konfirmasi detail, validasi ketat, dan anti-ganda.
  * HALAMAN: Panel Pengelola - Modul Pembayaran.
  * CARA MENGUBAH: Sesuaikan batas hari pembayaran lama pada config/kos.php bagian 'aturan'.
@@ -15,7 +15,9 @@ use App\Services\JatuhTempoService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
+use Throwable;
 
 class PembayaranController extends Controller
 {
@@ -53,7 +55,6 @@ class PembayaranController extends Controller
         $awalPeriode = $jatuhTempo->copy()->subDays(30);
         $rentangPeriode = 'Bulan ke-' . $periodeKe . ': ' . $awalPeriode->format('d M') . ' sampai ' . $jatuhTempo->format('d M');
 
-        // DITAMBAHKAN TAHAP 9A: Cek apakah pembayaran untuk periode ini sudah tercatat aktif
         $pembayaranSudahAda = Pembayaran::where('penghuni_id', $penghuni->id)
             ->whereNull('dibatalkan_pada')
             ->where('tanggal_jatuh_tempo', $jatuhTempo->toDateString())
@@ -64,18 +65,21 @@ class PembayaranController extends Controller
                 ->with('error', 'Pembayaran periode ini sudah tercatat');
         }
 
-        // DITAMBAHKAN TAHAP 9A: Ambil pembayaran terakhir (aktif) milik penghuni untuk ditampilkan di konfirmasi
         $pembayaranTerakhir = Pembayaran::where('penghuni_id', $penghuni->id)
             ->whereNull('dibatalkan_pada')
             ->orderBy('tanggal_bayar', 'desc')
             ->orderBy('id', 'desc')
             ->first();
 
-        // DITAMBAHKAN TAHAP 9A: Buat token idempotensi sekali pakai di sesi
+        // Buat token idempotensi sekali pakai di sesi dan pastikan sesi tersimpan
         $tokenIdempoten = (string) Str::uuid();
         $tokens = $request->session()->get('pembayaran_idempotency_tokens', []);
-        $tokens[$tokenIdempoten] = true;
+        if (!is_array($tokens)) {
+            $tokens = [];
+        }
+        $tokens[$tokenIdempoten] = now()->timestamp;
         $request->session()->put('pembayaran_idempotency_tokens', $tokens);
+        $request->session()->save();
 
         $tarifKamar = (int) ($penghuni->kamar->tarif ?? 550000);
         $bayarLamaHari = (int) config('kos.aturan.bayar_lama_hari', 30);
@@ -123,21 +127,33 @@ class PembayaranController extends Controller
             'catatan.max' => 'Catatan maksimal 200 karakter.',
         ]);
 
-        // DITAMBAHKAN TAHAP 9A: Validasi & konsumsi token sekali pakai (idempotensi)
+        // Validasi & konsumsi token sekali pakai (idempotensi)
         $tokens = $request->session()->get('pembayaran_idempotency_tokens', []);
-        $token = $validated['idempotency_token'];
-        if (!array_key_exists($token, $tokens)) {
-            return redirect()->route('pengelola.pembayaran')
-                ->with('error', 'Permintaan tidak valid atau sudah diproses sebelumnya. Silakan ulangi dari awal.');
+        if (!is_array($tokens)) {
+            $tokens = [];
         }
+        $token = $validated['idempotency_token'];
+
+        if (!array_key_exists($token, $tokens)) {
+            Log::warning('Token idempotensi pembayaran tidak ditemukan di session', [
+                'penghuni_id' => $validated['penghuni_id'],
+                'session_id' => $request->session()->getId(),
+                'has_token_key' => $request->session()->has('pembayaran_idempotency_tokens'),
+            ]);
+
+            return redirect()->route('pengelola.pembayaran')
+                ->with('error', 'Sesi konfirmasi tidak ditemukan atau sudah diproses. Silakan pilih penghuni dan ulangi konfirmasi pembayaran.');
+        }
+
         unset($tokens[$token]);
         $request->session()->put('pembayaran_idempotency_tokens', $tokens);
+        $request->session()->save();
 
         $penghuni = Penghuni::with('kamar')->findOrFail($validated['penghuni_id']);
         $tarifKamar = (int) ($penghuni->kamar->tarif ?? 0);
         $jumlahBayar = (int) $validated['jumlah'];
 
-        // DITAMBAHKAN TAHAP 9A: Jika nominal berbeda dari tarif kamar, wajib centang & isi catatan
+        // Jika nominal berbeda dari tarif kamar, wajib centang & isi catatan
         if ($jumlahBayar !== $tarifKamar) {
             if (!$request->boolean('konfirmasi_nominal_beda')) {
                 return back()
@@ -151,7 +167,7 @@ class PembayaranController extends Controller
             }
         }
 
-        // DITAMBAHKAN TAHAP 9A: Jika tanggal bayar lebih lama dari batas hari, wajib centang konfirmasi
+        // Jika tanggal bayar lebih lama dari batas hari, wajib centang konfirmasi
         $tglBayar = Carbon::parse($validated['tanggal_bayar'], 'Asia/Jakarta')->startOfDay();
         $selisihHariLalu = $tglBayar->isBefore($today) ? $tglBayar->diffInDays($today) : 0;
         if ($selisihHariLalu > $bayarLamaHari && !$request->boolean('konfirmasi_tanggal_lama')) {
@@ -163,39 +179,50 @@ class PembayaranController extends Controller
         $duplikat = false;
         $pembayaran = null;
 
-        DB::transaction(function () use ($validated, $jumlahBayar, &$duplikat, &$pembayaran) {
-            // DITAMBAHKAN TAHAP 9A: Kunci baris penghuni lalu periksa duplikat periode di dalam transaksi
-            $penghuniTerkunci = Penghuni::where('id', $validated['penghuni_id'])->lockForUpdate()->firstOrFail();
+        try {
+            DB::transaction(function () use ($validated, $jumlahBayar, &$duplikat, &$pembayaran) {
+                $penghuniTerkunci = Penghuni::where('id', $validated['penghuni_id'])->lockForUpdate()->firstOrFail();
 
-            $sudahAda = Pembayaran::where('penghuni_id', $penghuniTerkunci->id)
-                ->whereNull('dibatalkan_pada')
-                ->where('tanggal_jatuh_tempo', $validated['tanggal_jatuh_tempo'])
-                ->exists();
+                $tanggalJatuhTempo = Carbon::parse($validated['tanggal_jatuh_tempo'])->toDateString();
 
-            if ($sudahAda) {
-                $duplikat = true;
-                return;
-            }
+                $sudahAda = Pembayaran::where('penghuni_id', $penghuniTerkunci->id)
+                    ->whereNull('dibatalkan_pada')
+                    ->where('tanggal_jatuh_tempo', $tanggalJatuhTempo)
+                    ->exists();
 
-            $pembayaran = Pembayaran::create([
-                'penghuni_id' => $penghuniTerkunci->id,
-                'tanggal_bayar' => $validated['tanggal_bayar'],
-                'jumlah' => $jumlahBayar,
-                'periode_bulan' => $validated['periode_bulan'],
-                'tanggal_jatuh_tempo' => $validated['tanggal_jatuh_tempo'],
-                'catatan' => isset($validated['catatan']) && trim($validated['catatan']) !== '' ? trim($validated['catatan']) : null,
-                'dicatat_oleh' => auth()->id(),
+                if ($sudahAda) {
+                    $duplikat = true;
+                    return;
+                }
+
+                $pembayaran = Pembayaran::create([
+                    'penghuni_id' => $penghuniTerkunci->id,
+                    'tanggal_bayar' => $validated['tanggal_bayar'],
+                    'jumlah' => $jumlahBayar,
+                    'periode_bulan' => $validated['periode_bulan'],
+                    'tanggal_jatuh_tempo' => $tanggalJatuhTempo,
+                    'catatan' => isset($validated['catatan']) && trim($validated['catatan']) !== '' ? trim($validated['catatan']) : null,
+                    'dicatat_oleh' => auth()->id(),
+                ]);
+
+                $penghuniTerkunci->tambahanWaktu()->where('is_aktif', true)->update(['is_aktif' => false]);
+            });
+        } catch (Throwable $e) {
+            Log::error('Gagal menyimpan pembayaran tunai', [
+                'penghuni_id' => $validated['penghuni_id'],
+                'error' => $e->getMessage(),
             ]);
 
-            $penghuniTerkunci->tambahanWaktu()->where('is_aktif', true)->update(['is_aktif' => false]);
-        });
+            return back()
+                ->withInput()
+                ->with('error', 'Terjadi kendala saat menyimpan pembayaran: ' . $e->getMessage());
+        }
 
         if ($duplikat) {
             return redirect()->route('pengelola.pembayaran.riwayat', $penghuni->id)
                 ->with('error', 'Pembayaran periode ini sudah tercatat');
         }
 
-        // DITAMBAHKAN TAHAP 9A: Redirect setelah POST agar refresh browser tidak menyimpan ulang
         return redirect()->route('pengelola.pembayaran.riwayat', $penghuni->id)
             ->with('sukses', 'Pembayaran tunai sebesar Rp' . number_format($pembayaran->jumlah, 0, ',', '.') . ' berhasil dicatat.');
     }

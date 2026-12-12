@@ -10,7 +10,6 @@
 
 @section('content')
 @php
-    // DITAMBAHKAN TAHAP 9A: Hitung kondisi selisih nominal dan tanggal bayar lama untuk peringatan
     $nilaiJumlahSekarang = (int) old('jumlah', $jumlahDefault);
     $nominalBedaSekarang = ($nilaiJumlahSekarang !== (int) $tarifKamar);
     $tampilkanKotakNominalBeda = $nominalBedaSekarang || $errors->has('konfirmasi_nominal_beda') || $errors->has('catatan');
@@ -29,11 +28,27 @@
     $tampilkanKotakTanggalLama = $tanggalTerlaluLama || $errors->has('konfirmasi_tanggal_lama');
 @endphp
 
-{{-- ===== BAGIAN: FORM KONFIRMASI PEMBAYARAN TUNAI ===== --}}
 <div class="row justify-content-center">
     <div class="col-md-8">
         <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
             <h2 class="fw-bold mb-4 text-primary">Konfirmasi Pembayaran Sewa</h2>
+
+            @if(session('error'))
+                <div class="alert alert-danger rounded-4 p-3 mb-4 fs-6">
+                    {{ session('error') }}
+                </div>
+            @endif
+
+            @if($errors->any())
+                <div class="alert alert-danger rounded-4 p-3 mb-4 fs-6">
+                    <div class="fw-bold mb-1">Periksa kembali data yang diinput:</div>
+                    <ul class="mb-0">
+                        @foreach($errors->all() as $err)
+                            <li>{{ $err }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
 
             <form action="{{ route('pengelola.pembayaran.store') }}" method="POST" id="formKonfirmasiPembayaran">
                 @csrf
@@ -182,6 +197,14 @@
         const kotakNominal = document.getElementById('kotakKonfirmasiNominalBeda');
         const inputTanggal = document.getElementById('inputTanggalBayar');
         const kotakTanggal = document.getElementById('kotakKonfirmasiTanggalLama');
+        const teksTombolAwal = btnSimpan ? btnSimpan.textContent : 'Ya, Simpan';
+
+        function resetTombol() {
+            if (btnSimpan) {
+                btnSimpan.disabled = false;
+                btnSimpan.textContent = teksTombolAwal;
+            }
+        }
 
         function periksaNominal() {
             if (!inputJumlah || !kotakNominal) return;
@@ -216,7 +239,8 @@
             inputTanggal.addEventListener('change', periksaTanggal);
         }
 
-        // DITAMBAHKAN TAHAP 9A: Nonaktifkan tombol simpan setelah sekali klik untuk mencegah submit ganda
+        window.addEventListener('pageshow', resetTombol);
+
         if (form && btnSimpan) {
             form.addEventListener('submit', function () {
                 if (typeof form.checkValidity === 'function' && !form.checkValidity()) {
