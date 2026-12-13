@@ -8,8 +8,8 @@
 
 return [
     'nama' => 'Kos Azelia',
-    'whatsapp' => '6281234567890', // Format internasional tanpa tanda +
-    'telepon' => '0812-3456-7890',
+    'whatsapp' => '6287766630267', // Format internasional tanpa tanda +
+    'telepon' => '0877-6663-0267',
     'jam_operasional' => '08:00 - 20:00 WIB',
     'tarif_default' => '550.000',
 
