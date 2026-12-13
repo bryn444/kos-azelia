@@ -1,3 +1,10 @@
+{{--
+  NAMA FILE: resources/views/pengelola/kamar/index.blade.php
+  FUNGSI: Menampilkan daftar kamar dan denah interaktif di panel pengelola.
+  HALAMAN: Panel Pengelola - Modul Kamar.
+  CARA MENGUBAH: Sesuaikan tabel daftar kamar atau tampilan denah di sini.
+--}}
+
 @extends('layouts.panel.main')
 
 {{--
@@ -15,6 +22,7 @@
 
 @section('content')
 {{-- ===== BAGIAN: HEADER DAN TOMBOL TAMBAH ===== --}}
+{{-- Ringkasan kosong dan booking dihitung dari koleksi kamar yang dikirim controller. --}}
 <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
     <div>
         <h2 class="fw-bold mb-1">Denah dan Data Kamar</h2>
@@ -25,7 +33,7 @@
     <a href="{{ route('pengelola.kamar.create') }}" class="btn btn-primary rounded-pill px-4 py-3 fw-bold fs-5">Tambah Kamar</a>
 </div>
 
-{{-- ===== BAGIAN: BANNER KETIDAKSESUAIAN STATUS KAMAR (TAHAP 9A) ===== --}}
+{{-- Banner hanya muncul bila ada kamar yang statusnya tidak sesuai penghuni aktif. --}}
 @if(($jumlahTidakSesuai ?? 0) > 0)
     <div class="alert alert-warning border-warning rounded-4 p-4 mb-4 d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
         <div class="fs-5 fw-semibold text-dark">
@@ -37,10 +45,10 @@
     </div>
 @endif
 
-{{-- ===== BAGIAN: KOMPONEN DENAH INTERAKTIF ===== --}}
+{{-- Partial denah dipakai bersama halaman publik dengan parameter mode berbeda. --}}
 @include('pengelola.kamar.partials.denah', ['mode' => 'pengelola'])
 
-{{-- ===== BAGIAN: PAYLOAD DATA JSON DENAH ===== --}}
+{{-- Payload JSON diserialisasi aman untuk dibaca JavaScript denah. --}}
 @php
     $payloadDenah = [
         'viewbox' => $viewboxDenah ?? '0 0 560 670',
@@ -54,6 +62,6 @@
 @endsection
 
 @section('scripts')
-    {{-- DITAMBAHKAN REVISI KAMAR 2: Muat skrip denah interaktif --}}
+    {{-- Skrip denah membaca payload dan mengubah SVG serta panel detail. --}}
     <script src="{{ asset('js/denah-kamar.js') }}"></script>
 @endsection

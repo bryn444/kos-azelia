@@ -9,10 +9,11 @@
   - Urutan tampil lapisan mengikuti urutan elemen <img> di DOM (urutan kecil di belakang, besar di depan).
 --}}
 @php
+    // Data latar berasal dari service publik dan dipakai untuk semua foto aktif.
     $daftarFotoLatar = $latarUtama ?? [];
 @endphp
 
-{{-- ===== BAGIAN: KANVAS LATAR BELAKANG HALAMAN ===== --}}
+{{-- Setiap foto memakai variabel CSS untuk posisi Laptop dan HP. --}}
 <div class="latar-kanvas" aria-hidden="true">
     @foreach ($daftarFotoLatar as $item)
         @php

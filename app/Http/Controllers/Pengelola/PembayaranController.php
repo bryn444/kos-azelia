@@ -1,6 +1,6 @@
 <?php
 /**
- * NAMA FILE: PembayaranController.php (DIPERBARUI: perbaikan centang konfirmasi (accepted) dan tampilan ulang konfirmasi)
+ * NAMA FILE: app/Http/Controllers/Pengelola/PembayaranController.php
  * FUNGSI: Mengelola pencatatan pembayaran tunai dengan konfirmasi detail, validasi ketat, dan anti-ganda.
  * HALAMAN: Panel Pengelola - Modul Pembayaran.
  * CARA MENGUBAH: Sesuaikan batas hari pembayaran lama pada config/kos.php bagian 'aturan'.
@@ -21,6 +21,10 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 
+/**
+ * Controller untuk mencatat pembayaran tunai, menampilkan konfirmasi, riwayat, dan pembatalan.
+ * Alasan: Validasi, idempotensi, dan transaksi diperlukan agar pembayaran tidak tercatat dua kali.
+ */
 class PembayaranController extends Controller
 {
     /**

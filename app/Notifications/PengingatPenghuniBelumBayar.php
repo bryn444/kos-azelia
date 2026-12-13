@@ -11,8 +11,16 @@ namespace App\Notifications;
 use App\Models\Penghuni;
 use Illuminate\Notifications\Notification;
 
+/**
+ * Notifikasi database untuk mengingatkan pengelola tentang penghuni baru yang belum membayar.
+ * Alasan: Pengingat dibuat sekali per penghuni agar tidak berulang tanpa perlu.
+ */
 class PengingatPenghuniBelumBayar extends Notification
 {
+    /**
+     * Menerima penghuni yang belum memiliki pembayaran tercatat.
+     * Alasan: Nama, kamar, dan id penghuni diperlukan untuk menyusun pesan serta tujuan.
+     */
     public function __construct(
         private readonly Penghuni $penghuni
     ) {

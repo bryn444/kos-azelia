@@ -11,8 +11,16 @@ namespace App\Notifications;
 use App\Models\Kamar;
 use Illuminate\Notifications\Notification;
 
+/**
+ * Notifikasi database untuk mengingatkan pengelola bahwa kamar unggulan sudah terisi.
+ * Alasan: Payload disusun dalam satu class agar pesan dan tujuan halaman tetap konsisten.
+ */
 class KamarUnggulanTerisi extends Notification
 {
+    /**
+     * Menerima kamar yang berubah status dan menyimpannya untuk dibuatkan payload.
+     * Alasan: Data kamar dibutuhkan untuk nomor kamar, id, dan tujuan halaman edit.
+     */
     public function __construct(
         private readonly Kamar $kamar
     ) {

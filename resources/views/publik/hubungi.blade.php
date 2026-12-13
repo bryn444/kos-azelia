@@ -9,6 +9,7 @@
 @section('title', 'Hubungi Pengelola - Kos Azelia')
 
 @section('content')
+{{-- Halaman ini menyediakan nomor resmi dan dua cara menghubungi pengelola. --}}
 <div class="container my-5 py-5 text-center">
     <div class="row justify-content-center">
         <div class="col-lg-8">

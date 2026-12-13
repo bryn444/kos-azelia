@@ -11,6 +11,10 @@ namespace App\Console\Commands;
 use App\Models\Kamar;
 use Illuminate\Console\Command;
 
+/**
+ * Perintah CLI untuk memetakan nomor kamar berpolakan K1-K15 ke slot denah.
+ * Alasan: Pemetaan awal dapat disimulasikan dulu dan tidak menimpa slot yang sudah terisi.
+ */
 class PetakanDenahCommand extends Command
 {
     /**
@@ -35,13 +39,13 @@ class PetakanDenahCommand extends Command
             $this->info('Mode simulasi (--dry-run): tidak ada data yang diubah di database.');
         }
 
-        // Ambil daftar seluruh slot valid dari config/denah.php
+        // Slot valid diambil dari konfigurasi agar pemetaan tidak memakai posisi yang tidak ada.
         $slotValid = [];
         foreach (config('denah.layout', []) as $dataLantai) {
             $slotValid = array_merge($slotValid, array_keys($dataLantai['rooms'] ?? []));
         }
 
-        // Catat slot yang sudah terpakai agar tidak terjadi bentrok
+        // Daftar slot terpakai dibuat di awal untuk mencegah dua kamar memakai posisi sama.
         $slotTerpakai = Kamar::whereNotNull('denah_slot')
             ->pluck('denah_slot')
             ->flip()
@@ -61,7 +65,7 @@ class PetakanDenahCommand extends Command
                 continue;
             }
 
-            // Cocokkan pola K01, K1, K-01, K 15, dst.
+            // Pola menerima variasi penulisan K01, K1, K-01, atau K 15.
             if (!preg_match('/^K[-\s]?0*(\d{1,2})$/i', trim($kamar->nomor_kamar), $cocok)) {
                 $barisTabel[] = [
                     $kamar->nomor_kamar,
@@ -101,7 +105,7 @@ class PetakanDenahCommand extends Command
                 continue;
             }
 
-            // Tandai slot sudah dipakai agar tidak dipakai kamar berikutnya dalam run yang sama
+            // Slot ditandai segera agar kamar berikutnya tidak memakai posisi yang sama.
             $slotTerpakai[$targetSlot] = true;
             $jumlahDipetakan++;
 

@@ -18,6 +18,10 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use Illuminate\View\View;
 
+/**
+ * Controller untuk mengelola daftar, pembacaan, polling, dan pengaturan notifikasi akun.
+ * Alasan: Pemilik dan pengelola memakai alur yang sama tetapi view serta route disesuaikan peran.
+ */
 class NotifikasiController extends Controller
 {
     /**

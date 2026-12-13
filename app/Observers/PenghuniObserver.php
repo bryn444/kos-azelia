@@ -16,6 +16,10 @@ use App\Notifications\PenghuniMasuk;
 use App\Services\JatuhTempoService;
 use Throwable;
 
+/**
+ * Observer untuk menutup booking, mengirim notifikasi penghuni, dan menghitung tunggakan keluar.
+ * Alasan: Perubahan penghuni harus menjaga status kamar dan memberi tahu pemilik secara otomatis.
+ */
 class PenghuniObserver
 {
     /**
@@ -26,6 +30,7 @@ class PenghuniObserver
     public function created(Penghuni $penghuni): void
     {
         // DITAMBAHKAN REVISI KAMAR 1: Matikan booking kamar saat penghuni aktif masuk (dibungkus try-catch)
+        // Penghuni aktif menandakan kamar sudah terisi, sehingga booking lama harus dinonaktifkan.
         if ($penghuni->status === 'aktif' && !empty($penghuni->kamar_id)) {
             try {
                 Kamar::where('id', $penghuni->kamar_id)->update([
@@ -93,6 +98,7 @@ class PenghuniObserver
             return 0;
         }
 
+        // Pembulatan ke atas mengubah jumlah hari terlambat menjadi perkiraan bulan tunggakan.
         $hariTerlambat = max(1, (int) ($st['hari_terlambat'] ?? 1));
         return max(1, (int) ceil($hariTerlambat / 30));
     }

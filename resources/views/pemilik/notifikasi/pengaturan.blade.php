@@ -1,9 +1,17 @@
+{{--
+  NAMA FILE: resources/views/pemilik/notifikasi/pengaturan.blade.php
+  FUNGSI: Menampilkan halaman pengaturan preferensi jenis notifikasi untuk pemilik kos.
+  HALAMAN: Panel Pemilik - Pengaturan Notifikasi.
+  CARA MENGUBAH: Sesuaikan daftar sakelar (toggle) jenis notifikasi di sini.
+--}}
+
 @extends('layouts.panel.main')
 
 @section('title', 'Pengaturan Notifikasi - Kos Azelia')
 
 @section('content')
 {{-- ===== BAGIAN: HEADER PENGATURAN NOTIFIKASI ===== --}}
+{{-- Header memberi tautan kembali ke daftar notifikasi. --}}
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
     <div>
         <h2 class="fw-bold mb-1">Pengaturan Notifikasi</h2>
@@ -16,7 +24,7 @@
     </a>
 </div>
 
-{{-- ===== BAGIAN: ERROR VALIDASI ===== --}}
+{{-- Error validasi ditampilkan semua agar pengguna tahu jenis yang tidak diterima. --}}
 @if($errors->any())
     <div class="alert alert-danger fs-5 rounded-4 mb-4">
         <ul class="mb-0">
@@ -27,12 +35,13 @@
     </div>
 @endif
 
-{{-- ===== BAGIAN: FORM SAKLAR JENIS NOTIFIKASI ===== --}}
+{{-- Saklar terkunci selalu dikirim aktif, sedangkan saklar lain mengikuti pilihan. --}}
 <form action="{{ route('pemilik.notifikasi.pengaturan.simpan') }}" method="POST">
     @csrf
 
     <div class="d-flex flex-column gap-3 mb-4">
         @foreach($daftarJenis as $kode => $info)
+            {{-- Jenis terkunci tidak dapat dinonaktifkan oleh pemilik. --}}
             @php
                 $terkunci = !empty($info['terkunci']);
                 $aktif = $terkunci ? true : (bool) ($statusAktif[$kode] ?? true);

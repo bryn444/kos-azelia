@@ -12,12 +12,14 @@
 
     const ORIGIN_ASAL = window.location.origin;
 
+    // Mengirim pesan ke induk hanya bila halaman ini memang berjalan dalam iframe.
     function kirimKeInduk(payload) {
         if (window.parent && window.parent !== window) {
             window.parent.postMessage(payload, ORIGIN_ASAL);
         }
     }
 
+    // Mengukur tinggi halaman agar iframe editor mengikuti isi publik secara akurat.
     function laporkanTinggiHalaman() {
         const tinggiBody = document.body ? document.body.scrollHeight : 0;
         const tinggiDoc = document.documentElement ? document.documentElement.scrollHeight : 0;
@@ -29,6 +31,7 @@
         });
     }
 
+    // Mencegah tautan dan form aktif saat halaman hanya dipakai sebagai pratinjau.
     function kunciInteraksiHalaman() {
         document.addEventListener("click", function (event) {
             const tautan = event.target.closest("a, button");
@@ -42,6 +45,7 @@
         }, true);
     }
 
+    // Merender ulang foto dari draf induk dan menyembunyikan foto yang sedang dipilih.
     function renderKanvasDraf(daftarFoto, sembunyikanId) {
         let wadah = document.getElementById("latar-kanvas");
         if (!wadah) {

@@ -1,6 +1,6 @@
 <?php
 /**
- * NAMA FILE: TambahanWaktuController.php (DIPERBARUI: perbaikan simpan tambahan waktu)
+ * NAMA FILE: app/Http/Controllers/Pengelola/TambahanWaktuController.php
  * FUNGSI: Mengelola pemberian tambahan waktu bayar (form, konfirmasi, simpan, riwayat)
  *         dengan validasi rentang hari dan konfirmasi bila sudah ada tambahan waktu aktif.
  * HALAMAN: Panel Pengelola - Modul Tambahan Waktu.
@@ -27,6 +27,10 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 use Throwable;
 
+/**
+ * Controller untuk memvalidasi, mengonfirmasi, menyimpan, dan menampilkan riwayat tambahan waktu.
+ * Alasan: Aturan batas tenggat dan perubahan status aktif harus dijaga di server agar konsisten.
+ */
 class TambahanWaktuController extends Controller
 {
     /**

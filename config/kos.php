@@ -14,6 +14,7 @@ return [
     'tarif_default' => '550.000',
 
     // DITAMBAHKAN TAHAP 11: Konfigurasi integrasi layanan eksternal Asisten Kos API (FastAPI)
+    // Nilai ini mengatur koneksi ke layanan Asisten Kos API dan perilaku pencobaannya.
     'asisten' => [
         'aktif' => filter_var(env('ASISTEN_AKTIF', false), FILTER_VALIDATE_BOOL),
         'url' => rtrim((string) env('ASISTEN_API_URL', ''), '/'),
@@ -27,6 +28,7 @@ return [
     ],
 
     // DITAMBAHKAN TAHAP 9A: Batas aturan bisnis untuk mencegah salah input pengelola
+    // Batas ini membantu mencegah pengelola menyimpan tarif atau tanggal yang tidak wajar.
     'aturan' => [
         'tarif_min' => 100000,               // Tarif kamar minimum (Rp100.000)
         'tarif_maks' => 5000000,             // Tarif kamar maksimum (Rp5.000.000)
@@ -44,6 +46,7 @@ return [
     | (bawaan: 60 menit). Ubah nilai SESSION_LIFETIME di .env lalu jalankan
     | `php artisan config:clear` jika konfigurasi sudah di-cache.
     */
+    // Pengaturan ini membatasi percobaan login dan memastikan kata sandi baru cukup aman.
     'keamanan' => [
         // Maksimal percobaan login gagal per menit untuk kombinasi username + IP
         'login_maks_percobaan' => 5,
@@ -77,6 +80,7 @@ return [
     | Mengatur kanal pengiriman notifikasi, jadwal pengingat, batas hari,
     | paginasi, serta pengaturan polling dan durasi pop up (toast).
     */
+    // Jadwal dan batas ini menentukan kapan pengingat otomatis dibuat serta ditampilkan.
     'notifikasi' => [
         // Kanal pengiriman notifikasi bawaan (dapat ditambah kanal lain di masa depan, mis. FCM)
         'kanal' => ['database'],

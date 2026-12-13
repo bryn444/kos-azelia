@@ -15,6 +15,10 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * Model untuk mengelola foto latar, urutan lapisan, dan posisi tampil pada laptop maupun HP.
+ * Alasan: Menyimpan pengaturan visual latar agar halaman publik dan panel pengelola memakai data sama.
+ */
 class LatarFoto extends Model
 {
     protected $table = 'latar_foto';

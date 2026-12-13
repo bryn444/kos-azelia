@@ -10,8 +10,16 @@ namespace App\Notifications;
 
 use Illuminate\Notifications\Notification;
 
+/**
+ * Notifikasi database untuk mengingatkan pemilik tentang jumlah tunggakan mingguan.
+ * Alasan: Kunci minggu digunakan untuk mencegah pengingat periode yang sama dibuat dua kali.
+ */
 class PengingatTunggakanMingguan extends Notification
 {
+    /**
+     * Menerima jumlah penghuni menunggak dan kunci minggu ISO.
+     * Alasan: Kedua nilai diperlukan untuk pesan dan pencegahan duplikasi.
+     */
     public function __construct(
         private readonly int $jumlahMenunggak,
         private readonly string $kunciMinggu // Format ISO week (contoh: 2026-W48)

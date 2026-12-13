@@ -1,5 +1,13 @@
-// ===== BAGIAN: ASISTEN VIRTUAL (AJAX & TOMBOL CEPAT) =====
+/**
+ * NAMA FILE: public/js/publik.js
+ * FUNGSI: Mengelola pengiriman pertanyaan Tanya Asisten dan slider foto hero publik.
+ * HALAMAN: Halaman Tanya Asisten dan Beranda Publik.
+ * CARA MENGUBAH: Sesuaikan pesan validasi atau selector elemen pada bagian awal file.
+ */
+
+// Bagian ini mengirim pertanyaan lewat AJAX dan menampilkan jawaban tanpa memuat ulang halaman.
     // DITAMBAHKAN TAHAP 11: Indikator mengetik, status tombol saat memuat, sumber kecil, WhatsApp aman, dan pesan error ramah
+    // Pesan berikut dipakai untuk validasi, batas permintaan, dan kegagalan layanan.
     const PESAN_VALIDASI_PERTANYAAN = 'Pertanyaan tidak boleh kosong atau lebih dari 200 karakter.';
     const PESAN_TERLALU_BANYAK = 'Terlalu banyak pertanyaan, coba lagi sebentar.';
     const PESAN_TIDAK_TERSEDIA = 'Asisten sedang tidak tersedia, silakan coba lagi.';

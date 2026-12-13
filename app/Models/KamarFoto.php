@@ -12,6 +12,10 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Storage;
 
+/**
+ * Model untuk menyimpan path foto kamar beserta urutan dan penanda foto sampul.
+ * Alasan: Menyediakan relasi dan URL foto yang dipakai oleh modul kamar.
+ */
 class KamarFoto extends Model
 {
     protected $table = 'kamar_foto';

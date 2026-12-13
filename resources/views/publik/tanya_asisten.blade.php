@@ -10,7 +10,7 @@
 
 @section('content')
 @php
-    // DITAMBAHKAN TAHAP 11: Menyiapkan data fallback non-JS dari session bila halaman dimuat ulang setelah submit biasa
+    // Data session dipakai sebagai fallback bila halaman dikirim tanpa JavaScript.
     $jawabanSession = session('jawaban_hasil');
     $sumberSession = is_array(session('jawaban_sumber')) ? session('jawaban_sumber') : [];
     $waUrlSession = session('jawaban_wa_url');
@@ -25,7 +25,7 @@
                 <p class="text-muted">Punya pertanyaan seputar kamar, harga, atau fasilitas? Ketik pertanyaan Anda di bawah ini.</p>
             </div>
 
-            {{-- ===== BAGIAN: TOMBOL PERTANYAAN CEPAT ===== --}}
+            {{-- Tombol cepat mengisi pertanyaan umum tanpa pengguna mengetik ulang. --}}
             <div class="d-flex flex-wrap justify-content-center gap-2 mb-4">
                 <button type="button" class="btn btn-outline-dark rounded-pill px-4 py-2 small btn-pertanyaan-cepat" data-query="Berapa harga sewa per bulan?">Berapa harga per bulan?</button>
                 <button type="button" class="btn btn-outline-dark rounded-pill px-4 py-2 small btn-pertanyaan-cepat" data-query="Apa saja fasilitas yang disediakan?">Fasilitas kos</button>
@@ -33,7 +33,7 @@
                 <button type="button" class="btn btn-outline-dark rounded-pill px-4 py-2 small btn-pertanyaan-cepat" data-query="Apakah masih ada kamar kosong?">Kamar kosong</button>
             </div>
 
-            {{-- ===== BAGIAN: INDIKATOR MENGETIK & KOTAK JAWABAN ASISTEN ===== --}}
+            {{-- Indikator dan kotak jawaban memberi umpan balik saat proses berlangsung. --}}
             <div class="card border-0 shadow-sm rounded-4 p-3 mb-3 bg-light d-none" id="indikatorMengetikAsisten" aria-live="polite">
                 <p class="mb-0 text-muted fw-semibold" id="teksMengetikAsisten">Asisten sedang mengetik...</p>
             </div>
@@ -57,7 +57,7 @@
                 </div>
             </div>
 
-            {{-- ===== BAGIAN: FORM PERTANYAAN ===== --}}
+            {{-- Form mengirim pertanyaan ke server dan tetap bekerja bila JavaScript tidak aktif. --}}
             <div class="bg-white border rounded-4 shadow-sm p-4 p-md-5">
                 @if ($errors->any())
                     <div class="alert alert-warning rounded-4 mb-4" role="alert">
@@ -65,6 +65,7 @@
                     </div>
                 @endif
 
+                {{-- Maksimal 200 karakter sesuai aturan validasi controller. --}}
                 <form action="{{ route('publik.tanya.process') }}" method="POST" id="formTanyaAsisten">
                     @csrf
                     <div class="mb-4">

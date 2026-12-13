@@ -10,6 +10,10 @@ use Illuminate\Support\Str;
 /**
  * @extends Factory<User>
  */
+/**
+ * Factory untuk membuat data pengguna contoh pada pengujian.
+ * Alasan: Nilai default dipusatkan agar setiap test dapat membuat pengguna dengan pola yang konsisten.
+ */
 class UserFactory extends Factory
 {
     /**
@@ -18,7 +22,8 @@ class UserFactory extends Factory
     protected static ?string $password;
 
     /**
-     * Define the model's default state.
+     * Mengembalikan atribut default pengguna untuk data pengujian.
+     * Alasan: Kata sandi dibuat sekali lalu dipakai ulang agar factory lebih cepat.
      *
      * @return array<string, mixed>
      */
@@ -34,7 +39,8 @@ class UserFactory extends Factory
     }
 
     /**
-     * Indicate that the model's email address should be unverified.
+     * Mengubah state pengguna agar alamat email belum diverifikasi.
+     * Alasan: Method ini membantu test yang membutuhkan pengguna tanpa verifikasi.
      */
     public function unverified(): static
     {

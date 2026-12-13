@@ -3,6 +3,7 @@
 @section('title', 'Riwayat Pembayaran - Kos Azelia')
 
 @section('content')
+{{-- Judul memuat nama penghuni dan kamar agar riwayat tidak tertukar. --}}
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h2 class="fw-bold">Riwayat Bayar: {{ $penghuni->nama_lengkap }} (Kamar {{ $penghuni->kamar->nomor_kamar }})</h2>
     <a href="{{ route('pengelola.penghuni') }}" class="btn btn-secondary rounded-pill px-4 py-2 fs-5">Kembali</a>
@@ -21,6 +22,7 @@
             </tr>
         </thead>
         <tbody>
+            {{-- Pembatalan ditandai merah dan aksi batalkan hanya muncul untuk transaksi aktif. --}}
             @forelse($riwayats as $r)
                 <tr class="{{ $r->dibatalkan_pada ? 'table-danger' : '' }}">
                     <td>{{ \Carbon\Carbon::parse($r->tanggal_bayar)->format('d-m-Y') }}</td>
@@ -39,7 +41,7 @@
                         @if(!$r->dibatalkan_pada)
                             <button class="btn btn-outline-danger btn-lg rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#modalBatal{{ $r->id }}">Batalkan</button>
 
-                            <!-- Modal Batalkan -->
+                            {{-- Modal meminta alasan sebelum POST pembatalan dikirim. --}}
                             <div class="modal fade" id="modalBatal{{ $r->id }}" tabindex="-1">
                                 <div class="modal-dialog modal-dialog-centered">
                                     <div class="modal-content rounded-4 p-3 text-start">

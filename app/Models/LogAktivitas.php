@@ -11,6 +11,10 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * Model catatan aktivitas yang hanya menambahkan data dan tidak mengubah tanggal pembaruan.
+ * Alasan: Riwayat aksi perlu tetap tersedia sebagai bukti perubahan yang dilakukan pengguna.
+ */
 class LogAktivitas extends Model
 {
     public const UPDATED_AT = null;

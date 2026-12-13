@@ -1,3 +1,10 @@
+{{--
+  NAMA FILE: resources/views/laporan/pdf.blade.php
+  FUNGSI: Template cetak dokumen PDF untuk laporan bulanan kos.
+  HALAMAN: Cetak PDF Laporan Bulanan.
+  CARA MENGUBAH: Sesuaikan gaya CSS inline atau tata letak cetak dokumen PDF di sini.
+--}}
+
 <!DOCTYPE html>
 <html lang="id">
 <head>

@@ -9,6 +9,10 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
+/**
+ * Migration untuk menambah preferensi notifikasi pada akun pengguna.
+ * Alasan: Preferensi disimpan sebagai JSON agar jenis notifikasi dapat bertambah tanpa ubah skema.
+ */
 return new class extends Migration
 {
     /**

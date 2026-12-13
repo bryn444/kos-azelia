@@ -11,13 +11,21 @@ use Illuminate\Http\Request;
 use Maatwebsite\Excel\Facades\Excel;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
+/**
+ * Controller untuk menampilkan dan mengunduh laporan bulanan dalam HTML, PDF, atau Excel.
+ * Alasan: Semua format memakai sumber pembayaran dan status penghuni yang sama.
+ */
 class LaporanController extends Controller
 {
+    /**
+     * Menyiapkan pembayaran aktif dan penghuni belum lunas untuk halaman laporan bulan pilihan.
+     * Alasan: Hanya pembayaran aktif yang dihitung dan status dihitung dari service yang sama.
+     */
     public function index(Request $request, JatuhTempoService $service)
     {
         $bulanSelected = $request->input('bulan', date('Y-m'));
 
-        // Transaksi Lunas / Tercatat
+        // Pembayaran dibatalkan dikeluarkan agar laporan hanya memuat transaksi aktif.
         $pembayarans = Pembayaran::with(['penghuni.kamar', 'pencatat'])
             ->where('periode_bulan', $bulanSelected)
             ->whereNull('dibatalkan_pada')
@@ -26,7 +34,7 @@ class LaporanController extends Controller
 
         $totalPemasukan = $pembayarans->sum('jumlah');
 
-        // Penghuni Menunggak / Belum Bayar
+        // Status penghuni dihitung untuk menyaring semua kondisi yang belum lunas.
         $penghuniAktif = Penghuni::with(['kamar', 'pembayaran', 'tambahanWaktu'])
             ->where('status', 'aktif')
             ->get();
@@ -43,6 +51,10 @@ class LaporanController extends Controller
         return view('laporan.index', compact('bulanSelected', 'pembayarans', 'totalPemasukan', 'daftarBelumBayar'));
     }
 
+    /**
+     * Menyiapkan data laporan bulan pilihan lalu mengunduhnya sebagai PDF.
+     * Alasan: Tampilan PDF memakai data dan filter yang sama dengan halaman laporan.
+     */
     public function downloadPdf(Request $request, JatuhTempoService $service)
     {
         $bulanSelected = $request->input('bulan', date('Y-m'));
@@ -72,6 +84,10 @@ class LaporanController extends Controller
         return $pdf->download('Laporan_Kos_Azelia_' . $bulanSelected . '.pdf');
     }
 
+    /**
+     * Mengunduh laporan bulanan sebagai berkas Excel dengan periode yang dipilih.
+     * Alasan: Export class dipisahkan agar format kolom Excel dikelola pada tempat khusus.
+     */
     public function downloadExcel(Request $request): BinaryFileResponse
     {
         $bulanSelected = $request->input('bulan', date('Y-m'));

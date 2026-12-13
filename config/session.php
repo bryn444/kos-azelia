@@ -1,4 +1,10 @@
 <?php
+/**
+ * NAMA FILE: config/session.php
+ * FUNGSI: Mengatur pengelolaan sesi pengguna (driver, masa aktif/lifetime, enkripsi, dan cookie).
+ * HALAMAN: Seluruh halaman yang memerlukan sesi masuk pengguna atau status login.
+ * CARA MENGUBAH: Ubah masa aktif sesi (lifetime) atau driver sesi di file ini atau melalui .env.
+ */
 
 use Illuminate\Support\Str;
 

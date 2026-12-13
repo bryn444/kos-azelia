@@ -15,8 +15,16 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
+/**
+ * Migration untuk membuat tabel foto latar beserta posisi laptop dan HP.
+ * Alasan: Susunan visual disimpan sebagai data agar editor dan halaman publik memakai nilai sama.
+ */
 return new class extends Migration
 {
+    /**
+     * Membuat tabel latar_foto dengan urutan, status aktif, rasio, dan posisi perangkat.
+     * Alasan: Semua atribut visual perlu ada untuk menampilkan lapisan foto secara konsisten.
+     */
     public function up(): void
     {
         Schema::create('latar_foto', function (Blueprint $table) {
@@ -51,6 +59,10 @@ return new class extends Migration
         });
     }
 
+    /**
+     * Menghapus tabel latar_foto saat rollback.
+     * Alasan: Rollback mengembalikan database ke keadaan sebelum tabel dibuat.
+     */
     public function down(): void
     {
         Schema::dropIfExists('latar_foto');

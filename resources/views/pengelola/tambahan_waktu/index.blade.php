@@ -11,12 +11,13 @@
 
 @section('content')
 {{-- ===== BAGIAN: JUDUL ===== --}}
+{{-- Judul dan tautan kembali memudahkan pengelola meninggalkan riwayat. --}}
 <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
     <h2 class="fw-bold mb-0">Riwayat Tambahan Waktu Bayar</h2>
     <a href="{{ route('pengelola.lainnya') }}" class="btn btn-outline-secondary btn-lg rounded-pill px-4">Kembali ke Lainnya</a>
 </div>
 
-{{-- ===== BAGIAN: TABEL RIWAYAT ===== --}}
+{{-- Tabel menampilkan tanggal, penghuni, tenggat baru, alasan, status, dan pelaku. --}}
 <div class="card border-0 shadow-sm rounded-4 p-3 bg-white">
     @if ($riwayats->isEmpty())
         <div class="text-center fs-5 text-muted py-5">Belum ada tambahan waktu yang dicatat.</div>
@@ -35,6 +36,7 @@
                     </tr>
                 </thead>
                 <tbody>
+                    {{-- Nilai kosong ditampilkan sebagai tanda "-" agar tabel tetap mudah dibaca. --}}
                     @foreach ($riwayats as $r)
                         <tr>
                             <td>{{ $r->created_at?->timezone('Asia/Jakarta')->format('d-m-Y H:i') }}</td>

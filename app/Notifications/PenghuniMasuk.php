@@ -12,8 +12,16 @@ use App\Models\Penghuni;
 use Carbon\Carbon;
 use Illuminate\Notifications\Notification;
 
+/**
+ * Notifikasi database untuk memberi tahu pemilik bahwa penghuni baru telah masuk.
+ * Alasan: Pesan mencatat kamar dan tanggal mulai menghuni untuk pengawasan.
+ */
 class PenghuniMasuk extends Notification
 {
+    /**
+     * Menerima data penghuni yang baru masuk untuk dibuatkan pesan notifikasi.
+     * Alasan: Nama, kamar, dan tanggal masuk dibaca dari model tersebut.
+     */
     public function __construct(
         private readonly Penghuni $penghuni
     ) {

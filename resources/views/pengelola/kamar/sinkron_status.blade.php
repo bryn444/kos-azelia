@@ -1,3 +1,10 @@
+{{--
+  NAMA FILE: resources/views/pengelola/kamar/sinkron_status.blade.php
+  FUNGSI: Menampilkan halaman konfirmasi sinkronisasi status kamar dengan penghuni aktif.
+  HALAMAN: Panel Pengelola - Sinkronisasi Status Kamar.
+  CARA MENGUBAH: Sesuaikan teks atau tombol aksi sinkronisasi status kamar di sini.
+--}}
+
 @extends('layouts.panel.main')
 
 {{--
@@ -11,6 +18,7 @@
 
 @section('content')
 {{-- ===== BAGIAN: KONFIRMASI SINKRONISASI STATUS KAMAR ===== --}}
+{{-- Tabel membandingkan status saat ini dengan status yang ditentukan penghuni aktif. --}}
 <div class="row justify-content-center">
     <div class="col-md-9">
         <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white">
@@ -19,6 +27,7 @@
                 Status kamar ditentukan otomatis dari ada tidaknya penghuni yang berstatus aktif.
             </p>
 
+            {{-- Jika tidak ada kamar bermasalah, pengguna cukup kembali ke daftar. --}}
             @if($kamarBermasalah->isEmpty())
                 <div class="alert alert-success rounded-4 p-4 fs-5 mb-4">
                     Semua kamar sudah memiliki status yang sesuai dengan penghuni aktif.
@@ -51,6 +60,7 @@
                     </table>
                 </div>
 
+                {{-- Tombol Ya menjalankan sinkronisasi seluruh kamar dalam transaksi server. --}}
                 <form action="{{ route('pengelola.kamar.sinkron.proses') }}" method="POST">
                     @csrf
                     <div class="d-flex flex-column flex-sm-row gap-3">

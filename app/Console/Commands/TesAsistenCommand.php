@@ -13,6 +13,10 @@ use App\Services\AsistenKetersediaan;
 use App\Services\AsistenKosService;
 use Illuminate\Console\Command;
 
+/**
+ * Perintah CLI untuk menguji jawaban Asisten Kos dari database, API, atau fallback.
+ * Alasan: Waktu respons dan mode jawaban ditampilkan agar alur dapat diperiksa tanpa browser.
+ */
 class TesAsistenCommand extends Command
 {
     protected $signature = 'kos:tes-asisten {pertanyaan : Teks pertanyaan yang ingin diuji}';
@@ -35,6 +39,7 @@ class TesAsistenCommand extends Command
             return self::FAILURE;
         }
 
+        // Pertanyaan dibatasi agar sesuai batas validasi pada alur web.
         $pertanyaanBatas = mb_substr($pertanyaan, 0, 200);
 
         if ($asistenKetersediaan->cocokPertanyaanKetersediaan($pertanyaanBatas)) {
@@ -67,6 +72,7 @@ class TesAsistenCommand extends Command
      */
     private function jawabanCadangan(string $pertanyaan): array
     {
+        // Pencocokan dibuat huruf kecil agar kata kunci tidak bergantung pada kapitalisasi.
         $keyword = strtolower(trim($pertanyaan));
         $informasis = InformasiKos::all();
 

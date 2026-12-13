@@ -1,4 +1,11 @@
 {{--
+  NAMA FILE: resources/views/pengelola/kamar/partials/denah.blade.php
+  FUNGSI: Menampilkan komponen parsial denah SVG interaktif kamar di panel pengelola.
+  HALAMAN: Panel Pengelola - Modul Kamar.
+  CARA MENGUBAH: Sesuaikan struktur SVG atau skrip interaksi denah di sini.
+--}}
+
+{{--
   NAMA FILE: resources/views/pengelola/kamar/partials/denah.blade.php (DITAMBAHKAN REVISI KAMAR 2 & REVISI KAMAR 3)
   FUNGSI: Menyediakan kerangka HTML denah interaktif, panel detail kamar, bagian kamar belum dipetakan, dan mode daftar.
   HALAMAN: Panel Pengelola - Modul Kamar dan Halaman Publik Calon Penghuni (parameter $mode: 'pengelola' | 'publik').
@@ -6,13 +13,13 @@
 --}}
 
 @php
-    // DITAMBAHKAN REVISI KAMAR 3: Menentukan mode tampilan ('pengelola' sebagai bawaan atau 'publik')
+    // Mode menentukan apakah kontrol switch Denah/Daftar ditampilkan.
     $modeAktif = ($mode ?? 'pengelola') === 'publik' ? 'publik' : 'pengelola';
     $kelasPembungkusMode = $modeAktif === 'publik' ? ' denah--publik' : '';
 @endphp
 
 <div id="denahApp" class="denah-wrapper{{ $kelasPembungkusMode }}" data-mode="{{ $modeAktif }}">
-    {{-- ===== BAGIAN: KONTROL LANTAI, SOROT KOSONG & MODE TAMPILAN ===== --}}
+    {{-- Toolbar mengatur lantai aktif, sorot kamar kosong, dan mode tampilan. --}}
     <div class="denah-toolbar">
         <div class="denah-toolbar-group">
             <div class="denah-tabs" role="tablist" aria-label="Pilih lantai denah">
@@ -32,7 +39,7 @@
             </label>
         </div>
 
-        {{-- DITAMBAHKAN REVISI KAMAR 3: Tombol switch Denah/Daftar hanya ditampilkan di mode pengelola --}}
+        {{-- Switch Denah/Daftar hanya diperlukan pada panel pengelola. --}}
         @if ($modeAktif === 'pengelola')
             <div class="denah-mode-switch" role="group" aria-label="Pilihan mode tampilan">
                 <button type="button" id="denahModeBtnDenah" class="denah-mode-btn is-active">Denah</button>
@@ -41,7 +48,7 @@
         @endif
     </div>
 
-    {{-- ===== BAGIAN: AREA DENAH SVG & PANEL DETAIL KAMAR ===== --}}
+    {{-- Area kiri menampilkan SVG dan area kanan menampilkan detail kamar. --}}
     <div id="denahInteractiveArea" class="denah-main-grid">
         <section class="denah-board" aria-label="Denah kamar per lantai">
             <div class="denah-board-head">
@@ -76,13 +83,13 @@
         <aside id="denahDetailPanel" class="denah-detail-panel" aria-live="polite"></aside>
     </div>
 
-    {{-- ===== BAGIAN: KAMAR YANG BELUM DITEMPATKAN DI DENAH ===== --}}
+    {{-- Bagian ini muncul untuk kamar yang belum memiliki slot denah. --}}
     <section id="denahUnassignedSection" class="denah-unassigned-section" hidden>
         <h3 class="denah-section-heading">Kamar yang belum ditempatkan di denah</h3>
         <div id="denahUnassignedGrid" class="denah-mini-grid"></div>
     </section>
 
-    {{-- ===== BAGIAN: TAMPILAN DAFTAR SELURUH KAMAR ===== --}}
+    {{-- Tampilan daftar dipakai saat mode Daftar dipilih oleh pengelola. --}}
     <section id="denahListSection" class="denah-list-section" hidden>
         <h3 class="denah-section-heading">Daftar Semua Kamar</h3>
         <div id="denahListGrid" class="denah-mini-grid"></div>

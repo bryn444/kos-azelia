@@ -10,8 +10,16 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
+/**
+ * Migration untuk menambah penanda unggulan dan deskripsi kamar.
+ * Alasan: Kedua kolom mendukung kartu kamar unggulan dan informasi detail publik.
+ */
 return new class extends Migration
 {
+    /**
+     * Menambah kolom unggulan dan deskripsi pada tabel kamar.
+     * Alasan: Nilai unggulan default false agar kamar lama tidak otomatis ditandai.
+     */
     public function up(): void
     {
         Schema::table('kamar', function (Blueprint $table) {
@@ -20,6 +28,10 @@ return new class extends Migration
         });
     }
 
+    /**
+     * Menghapus kolom unggulan dan deskripsi saat rollback.
+     * Alasan: Skema kamar dikembalikan ke struktur sebelum kedua kolom ditambahkan.
+     */
     public function down(): void
     {
         Schema::table('kamar', function (Blueprint $table) {

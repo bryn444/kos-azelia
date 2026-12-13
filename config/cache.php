@@ -1,4 +1,10 @@
 <?php
+/**
+ * NAMA FILE: config/cache.php
+ * FUNGSI: Mengatur penyimpanan singgah (cache store) seperti driver database, file, redis, atau array.
+ * HALAMAN: Seluruh halaman yang memanfaatkan cache data atau query untuk mempercepat kinerja aplikasi.
+ * CARA MENGUBAH: Ubah driver default cache atau konfigurasi store terkait di file ini atau .env.
+ */
 
 use Illuminate\Support\Str;
 
@@ -97,6 +103,7 @@ return [
             'driver' => 'octane',
         ],
 
+        // Jika database gagal, cache mencoba menyimpan data pada array sebagai cadangan.
         'failover' => [
             'driver' => 'failover',
             'stores' => [
@@ -131,6 +138,7 @@ return [
     |
     */
 
+    // Menonaktifkan unserialisasi kelas untuk mengurangi risiko saat cache berisi data tidak tepercaya.
     'serializable_classes' => false,
 
 ];

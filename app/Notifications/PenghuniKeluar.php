@@ -12,8 +12,16 @@ use App\Models\Penghuni;
 use Carbon\Carbon;
 use Illuminate\Notifications\Notification;
 
+/**
+ * Notifikasi database untuk memberi tahu pemilik bahwa penghuni telah keluar.
+ * Alasan: Pesan mencatat kamar, tanggal keluar, dan perkiraan tunggakan.
+ */
 class PenghuniKeluar extends Notification
 {
+    /**
+     * Menerima data penghuni yang keluar dan jumlah bulan tunggakan.
+     * Alasan: Nilai ini dipakai untuk menjelaskan status akhir penghuni.
+     */
     public function __construct(
         private readonly Penghuni $penghuni,
         private readonly int $jumlahBulanTunggakan = 0

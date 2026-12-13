@@ -3,12 +3,13 @@
 @section('title', 'Beri Tambahan Waktu - Kos Azelia')
 
 @section('content')
+{{-- Batas tanggal dan aturan validasi ditentukan oleh controller dan konfigurasi. --}}
 <div class="row justify-content-center">
     <div class="col-md-8">
         <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
             <h2 class="fw-bold mb-4">Beri Tambahan Waktu Pembayaran</h2>
 
-            {{-- ===== BAGIAN: RINGKASAN GALAT (DITAMBAHKAN: agar alasan gagal simpan selalu terlihat) ===== --}}
+            {{-- Ringkasan error menampilkan semua alasan bila validasi gagal. --}}
             @if ($errors->any())
                 <div class="alert alert-danger rounded-4 fs-5" role="alert">
                     <div class="fw-bold mb-2">Tambahan waktu belum tersimpan. Periksa hal berikut:</div>
@@ -20,6 +21,7 @@
                 </div>
             @endif
 
+            {{-- Form mengirim tanggal dan alasan ke halaman konfirmasi sebelum disimpan. --}}
             <form action="{{ route('pengelola.tambahan_waktu.konfirmasi', $penghuni->id) }}" method="POST">
                 @csrf
                 <div class="bg-light p-4 rounded-4 mb-4 fs-5">

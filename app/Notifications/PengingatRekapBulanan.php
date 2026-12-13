@@ -11,8 +11,16 @@ namespace App\Notifications;
 use Carbon\Carbon;
 use Illuminate\Notifications\Notification;
 
+/**
+ * Notifikasi database untuk mengingatkan pemilik mengecek rekap bulan sebelumnya.
+ * Alasan: Periode bulan disimpan dalam kunci agar pengingat tidak dibuat berulang.
+ */
 class PengingatRekapBulanan extends Notification
 {
+    /**
+     * Menerima periode bulan dalam format Y-m untuk dibuatkan pesan dan parameter halaman.
+     * Alasan: Periode dipakai untuk menampilkan nama bulan dan membuka rekap yang tepat.
+     */
     public function __construct(
         private readonly string $periodeBulan // Format Y-m (contoh: 2026-10)
     ) {
@@ -33,6 +41,7 @@ class PengingatRekapBulanan extends Notification
      */
     public function toDatabase(object $notifiable): array
     {
+        // Format ini mengubah periode Y-m menjadi nama bulan dan tahun dalam bahasa Indonesia.
         $namaBulanTahun = Carbon::createFromFormat('Y-m', $this->periodeBulan)
             ->locale('id')
             ->translatedFormat('F Y');

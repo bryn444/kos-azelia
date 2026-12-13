@@ -13,6 +13,10 @@ use App\Services\PengingatPengelolaService;
 use Carbon\Carbon;
 use Illuminate\Console\Command;
 
+/**
+ * Perintah CLI untuk menjalankan pengingat pemilik dan pengelola sesuai jadwal.
+ * Alasan: Opsi --paksa memungkinkan pengujian tanpa menunggu jam atau tanggal tertentu.
+ */
 class KirimPengingatPemilik extends Command
 {
     protected $signature = 'kos:pengingat {--paksa : Buat pengingat langsung tanpa menunggu jam, tanggal rekap, atau hari tunggakan}';
@@ -29,7 +33,7 @@ class KirimPengingatPemilik extends Command
     ): int {
         $paksa = (bool) $this->option('paksa');
 
-        // DITAMBAHKAN TAHAP 10B: Cek jam_pengingat bila tidak memakai --paksa
+        // Saat tidak dipaksa, perintah menunggu jam pengingat yang ditetapkan di konfigurasi.
         if (!$paksa) {
             $jamTarget = (string) config('kos.notifikasi.jam_pengingat', '07:00');
             $waktuSekarang = Carbon::now('Asia/Jakarta')->format('H:i');
@@ -39,6 +43,7 @@ class KirimPengingatPemilik extends Command
             }
         }
 
+        // Kedua service dijalankan terpisah agar jumlah notifikasi baru dapat dilaporkan per peran.
         $jumlahPemilik = $servicePemilik->jalankanUntukSemuaPemilik($paksa);
         $jumlahPengelola = $servicePengelola->jalankanUntukSemuaPengelola($paksa);
         $total = $jumlahPemilik + $jumlahPengelola;

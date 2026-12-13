@@ -12,8 +12,16 @@ use App\Models\Pembayaran;
 use Carbon\Carbon;
 use Illuminate\Notifications\Notification;
 
+/**
+ * Notifikasi database untuk memberi tahu pemilik bahwa pembayaran telah dibatalkan.
+ * Alasan: Pesan menyimpan nama pembatal, alasan, waktu, dan identitas pembayaran.
+ */
 class PembayaranDibatalkan extends Notification
 {
+    /**
+     * Menerima pembayaran yang dibatalkan beserta nama pengguna yang membatalkan.
+     * Alasan: Kedua data diperlukan untuk menjelaskan kejadian secara lengkap.
+     */
     public function __construct(
         private readonly Pembayaran $pembayaran,
         private readonly string $namaPembatal

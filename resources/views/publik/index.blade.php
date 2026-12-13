@@ -9,14 +9,14 @@
 @section('title', 'Kos Azelia - Beranda Kos Putri')
 
 @section('styles')
-{{-- DITAMBAHKAN REVISI KAMAR 3: Memuat stylesheet denah interaktif untuk halaman publik --}}
+{{-- CSS denah hanya dimuat pada halaman beranda yang menampilkan denah interaktif. --}}
 <link rel="stylesheet" href="{{ asset('css/denah-kamar.css') }}">
 @endsection
 
 @section('content')
 @php
     $daftarLatarPublik = $latarUtama ?? [];
-    // DITAMBAHKAN REVISI KAMAR 3: Data denah publik yang sudah difilter daftar putihnya dari server
+    // Data denah ini sudah difilter server agar tidak memuat atribut privat kamar.
     $dataDenahPublik = $denahPublik ?? [
         'ada_kamar' => false,
         'kamar' => [],
@@ -34,7 +34,7 @@
     $adaKamarDenah = !empty($dataDenahPublik['ada_kamar']);
 @endphp
 
-{{-- ===== BAGIAN: 1. KANVAS LATAR BELAKANG PUBLIK ===== --}}
+{{-- Kanvas ini menampilkan foto latar aktif sebagai lapisan belakang halaman. --}}
 <div id="latar-kanvas" class="latar-kanvas" aria-hidden="true">
     @foreach($daftarLatarPublik as $lf)
         @php
@@ -67,7 +67,7 @@
 
 <div class="container my-4" data-mode-pratinjau="{{ !empty($modePratinjau) ? '1' : '0' }}">
 
-    {{-- ===== BAGIAN: 2. HERO KAMAR UNGGULAN & SLIDER FOTO KAMAR ===== --}}
+    {{-- Hero menampilkan kamar unggulan dan slider foto bila kamar tersebut tersedia. --}}
     {{-- DITAMBAHKAN TAHAP 7: Hero menampilkan satu kamar unggulan ($kamarHero) dan menggeser foto-fotonya ($fotoHero) --}}
     <div class="blok-hero position-relative p-4 p-md-5 mb-5" id="heroSliderContainer">
         @if($kamarHero && !empty($fotoHero))
@@ -172,7 +172,7 @@
         </div>
     </section>
 
-    {{-- DITAMBAHKAN REVISI KAMAR 3: Bagian Denah Kamar Publik (disembunyikan otomatis bila belum ada kamar ber-slot) --}}
+    {{-- Denah disembunyikan otomatis bila belum ada kamar dengan slot denah. --}}
     @if($adaKamarDenah)
         {{-- ===== BAGIAN: 3B. DENAH KAMAR INTERAKTIF PUBLIK ===== --}}
         <section class="my-5 bg-white border rounded-4 p-4 p-md-5 shadow-sm" id="kamar" aria-labelledby="judulDenahPublik">
@@ -181,14 +181,14 @@
                 <p id="denahPublikSubjudul" class="text-muted fs-5 mb-0">{{ $dataDenahPublik['ringkasan']['subjudul'] ?? '' }}</p>
             </div>
 
-            {{-- Data JSON daftar putih diserialisasi aman dengan flag HEX agar karakter khusus tidak merusak skrip --}}
+            {{-- JSON memakai flag HEX agar karakter khusus tidak merusak skrip. --}}
             <script id="data-denah-publik" type="application/json">{!! json_encode($dataDenahPublik, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
 
             @include('pengelola.kamar.partials.denah', ['mode' => 'publik'])
         </section>
     @endif
 
-    <!-- {{-- ===== BAGIAN: 4. KAMAR LAINNYA (SLIDER HORIZONTAL) ===== --}}
+    <!-- {{-- Bagian kamar lainnya dinonaktifkan sementara dan tidak dirender. --}}
     {{-- DITAMBAHKAN REVISI KAMAR 3: ID diubah menjadi "kamar-lainnya" agar id="kamar" dipakai bagian denah --}}
     <section class="mb-5 py-4" id="kamar-lainnya">
         <div class="d-flex justify-content-between align-items-center mb-4">
@@ -227,7 +227,7 @@
         </div>
     </section> -->
 
-    {{-- ===== BAGIAN: 5. CARA MENGEKOS JADI MUDAH ===== --}}
+    {{-- Bagian ini menjelaskan tiga langkah mulai survei sampai pembayaran. --}}
     <section class="my-5 py-5 bg-light rounded-4 p-4 p-md-5" id="cara">
         <div class="text-center mb-5">
             <h2 class="fw-bold mb-2">Cara Mengekos Jadi Mudah!</h2>
@@ -259,7 +259,7 @@
         </div>
     </section>
 
-    {{-- ===== BAGIAN: 6. INFORMASI KOS DARI DATABASE ===== --}}
+    {{-- Informasi kos diambil dari database dan dibedakan bila kategori aturan. --}}
     <section class="my-5 py-4">
         <div class="text-center mb-5">
             <h2 class="fw-bold mb-2">Informasi & Peraturan Kos</h2>
@@ -281,7 +281,7 @@
         </div>
     </section>
 
-    {{-- ===== BAGIAN: 7. BLOK AJAKAN AKHIR (CTA) ===== --}}
+    {{-- Blok akhir mengarahkan calon penghuni untuk memastikan ketersediaan kamar. --}}
     <section class="my-5 py-5 bg-white border rounded-4 p-4 p-md-5">
         <div class="row align-items-center g-5">
             <div class="col-lg-5">
@@ -308,7 +308,7 @@
 @section('scripts')
 <script src="{{ asset('js/publik.js') }}"></script>
 @if($adaKamarDenah)
-{{-- DITAMBAHKAN REVISI KAMAR 3: Memuat skrip interaktif denah untuk mode publik --}}
+{{-- Skrip denah hanya dimuat bila ada data denah yang dapat ditampilkan. --}}
 <script src="{{ asset('js/denah-kamar.js') }}"></script>
 @endif
 @if(!empty($modePratinjau))

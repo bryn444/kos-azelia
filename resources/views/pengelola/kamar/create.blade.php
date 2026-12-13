@@ -1,3 +1,10 @@
+{{--
+  NAMA FILE: resources/views/pengelola/kamar/create.blade.php
+  FUNGSI: Menampilkan formulir tambah kamar baru di panel pengelola.
+  HALAMAN: Panel Pengelola - Tambah Kamar.
+  CARA MENGUBAH: Sesuaikan isian form tambah kamar di sini.
+--}}
+
 @extends('layouts.panel.main')
 
 {{-- 
@@ -10,7 +17,7 @@
 
 @section('content')
 @php
-    // DITAMBAHKAN REVISI KAMAR 1: Siapkan nilai lama untuk pilihan denah, fasilitas, dan tanggal booking default
+    // Nilai old dipakai agar pilihan form tetap tersimpan setelah validasi gagal.
     $lantaiOld = old('lantai_denah', '');
     $slotOld = old('denah_slot', '');
     $fasilitasOld = old('fasilitas_pilihan', []);
@@ -20,7 +27,7 @@
     $tanggalMaksBooking = \Carbon\Carbon::today()->addDays($bookingMaksHari ?? 60)->toDateString();
 @endphp
 
-{{-- ===== BAGIAN: FORM TAMBAH KAMAR BARU ===== --}}
+{{-- Form ini mengirim semua atribut kamar untuk divalidasi controller. --}}
 <div class="row justify-content-center">
     <div class="col-md-8">
         <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
@@ -29,14 +36,14 @@
             <form action="{{ route('pengelola.kamar.store') }}" method="POST">
                 @csrf
                 
-                {{-- ===== BAGIAN: IDENTITAS & TARIF KAMAR ===== --}}
+                {{-- Nomor kamar dan tarif menjadi identitas dasar kamar baru. --}}
                 <div class="mb-4">
                     <label class="form-label fs-5 fw-semibold">Nomor Kamar</label>
                     <input type="text" name="nomor_kamar" class="form-control form-control-lg fs-5 rounded-pill px-4 @error('nomor_kamar') is-invalid @enderror" value="{{ old('nomor_kamar') }}" placeholder="Contoh: K16" required>
                     @error('nomor_kamar')<div class="invalid-feedback fs-6">{{ $message }}</div>@enderror
                 </div>
 
-                {{-- Tarif Sewa & Pratinjau Rupiah --}}
+                {{-- Pratinjau rupiah memperjelas nominal tarif yang diketik. --}}
                 <div class="mb-4">
                     <label class="form-label fs-5 fw-semibold">Tarif Sewa Per Bulan (Rp)</label>
                     <input type="number" name="tarif" id="inputTarifCreate" class="form-control form-control-lg fs-5 rounded-pill px-4 @error('tarif') is-invalid @enderror" value="{{ old('tarif', max(550000, $tarifMin ?? 100000)) }}" min="{{ $tarifMin ?? 100000 }}" max="{{ $tarifMaks ?? 5000000 }}" step="1" required>
@@ -47,14 +54,14 @@
                     @error('tarif')<div class="invalid-feedback fs-6">{{ $message }}</div>@enderror
                 </div>
 
-                {{-- Ukuran Kamar (Opsional) --}}
+                {{-- Ukuran kamar bersifat opsional dan dibatasi 30 karakter. --}}
                 <div class="mb-4">
                     <label class="form-label fs-5 fw-semibold">Ukuran Kamar (Opsional)</label>
                     <input type="text" name="ukuran" class="form-control form-control-lg fs-5 rounded-pill px-4 @error('ukuran') is-invalid @enderror" value="{{ old('ukuran') }}" maxlength="30" placeholder="Contoh: 3 x 4 m">
                     @error('ukuran')<div class="invalid-feedback fs-6">{{ $message }}</div>@enderror
                 </div>
 
-                {{-- ===== BAGIAN: PENEMPATAN DI DENAH (REVISI KAMAR 1) ===== --}}
+                {{-- Lantai dan slot denah harus dipilih berpasangan agar posisi valid. --}}
                 <div class="mb-4 p-4 bg-light rounded-4 border">
                     <div class="d-flex align-items-center gap-3 mb-3">
                         <div class="bg-primary text-white rounded-3 d-flex align-items-center justify-content-center p-2">
@@ -96,7 +103,7 @@
                     </div>
                 </div>
 
-                {{-- ===== BAGIAN: FASILITAS KAMAR (REVISI KAMAR 1) ===== --}}
+                {{-- Fasilitas pilihan dan tambahan digabung oleh controller menjadi satu daftar. --}}
                 <div class="mb-4 p-4 bg-light rounded-4 border">
                     <div class="d-flex align-items-center gap-3 mb-3">
                         <div class="bg-primary text-white rounded-3 d-flex align-items-center justify-content-center p-2">
@@ -145,7 +152,7 @@
                     </div>
                 </div>
 
-                {{-- ===== BAGIAN: STATUS KAMAR & BOOKING (TAHAP 9A & REVISI KAMAR 1) ===== --}}
+                {{-- Booking aktif membutuhkan tanggal batas yang divalidasi server. --}}
                 <div class="mb-4 p-4 bg-light rounded-4 border">
                     <div class="fs-5 fw-semibold">Status Awal: <span class="badge bg-success fs-6">Kosong</span></div>
                     <small class="text-muted d-block mt-1 mb-3 fs-6">Status terisi atau kosong berubah otomatis saat penghuni masuk atau keluar.</small>
@@ -201,7 +208,7 @@
                     </div>
                 </div>
 
-                {{-- ===== BAGIAN: DESKRIPSI, UNGGULAN & FOTO STANDAR ===== --}}
+                {{-- Deskripsi, unggulan, dan foto standar menjadi informasi publik kamar. --}}
                 {{-- DITAMBAHKAN TAHAP 5A: Deskripsi Singkat Kamar --}}
                 <div class="mb-4">
                     <label class="form-label fs-5 fw-semibold">Deskripsi Singkat Kamar (Opsional, Maks 300 karakter)</label>
@@ -253,7 +260,7 @@
             });
         }
 
-        // DITAMBAHKAN REVISI KAMAR 1: Perbarui daftar posisi slot saat lantai denah diganti
+        // Daftar slot diperbarui saat lantai diganti agar hanya posisi bebas yang tampil.
         const slotPerLantai = @json($slotTersediaPerLantai ?? [1 => [], 2 => []]);
         const selectLantai = document.getElementById('pilihLantaiDenah');
         const selectSlot = document.getElementById('pilihSlotDenah');
@@ -300,7 +307,7 @@
             });
         }
 
-        // DITAMBAHKAN REVISI KAMAR 1: Tampilkan/sembunyikan detail booking saat saklar diubah
+        // Detail booking ditampilkan hanya saat saklar booking aktif.
         const switchBooking = document.getElementById('switchBookingAktif');
         const areaBooking = document.getElementById('areaDetailBooking');
         if (switchBooking && areaBooking) {

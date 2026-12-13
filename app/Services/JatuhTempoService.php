@@ -1,4 +1,10 @@
 <?php
+/**
+ * NAMA FILE: app/Services/JatuhTempoService.php
+ * FUNGSI: Layanan untuk menghitung tanggal jatuh tempo sewa kos, memperhitungkan dispensasi tambahan waktu, dan menentukan status pembayaran penghuni.
+ * HALAMAN: Panel Pengelola, Detail Penghuni, dan Laporan.
+ * CARA MENGUBAH: Ubah aturan perhitungan hari atau status pada method hitungStatusPenghuni().
+ */
 
 namespace App\Services;
 
@@ -6,12 +12,20 @@ use App\Models\Penghuni;
 use Carbon\Carbon;
 
 class JatuhTempoService
+    /**
+     * Menghitung tanggal jatuh tempo sewa berdasarkan tanggal masuk dan periode ke-N.
+     * Alasan: Menentukan tenggat waktu bulanan sewa kos secara konsisten.
+     */
 {
     /**
      * Hitung tanggal jatuh tempo berdasarkan tanggal masuk dan indeks bulan (periode ke-N).
      * Aturan: Tanggal Masuk + N bulan - 1 hari.
      */
     public function hitungJatuhTempo(string $tanggalMasuk, int $periodeKe = 1): Carbon
+    /**
+     * Menghitung status pembayaran penghuni secara lengkap (lunas, jatuh tempo, menunggak, atau tambahan waktu).
+     * Alasan: Menjadi sumber kebenaran tunggal untuk memantau kedisiplinan pembayaran penghuni.
+     */
     {
         $masuk = Carbon::parse($tanggalMasuk, 'Asia/Jakarta')->startOfDay();
         return $masuk->copy()->addMonths($periodeKe)->subDay();

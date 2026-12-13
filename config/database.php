@@ -1,4 +1,10 @@
 <?php
+/**
+ * NAMA FILE: config/database.php
+ * FUNGSI: Mengatur koneksi database aplikasi (SQLite, MySQL, MariaDB, PostgreSQL, SQL Server).
+ * HALAMAN: Seluruh halaman aplikasi yang melakukan operasi baca/tulis database.
+ * CARA MENGUBAH: Sesuaikan parameter koneksi database default atau tambahkan koneksi baru.
+ */
 
 use Illuminate\Support\Str;
 use Pdo\Mysql;
@@ -44,6 +50,7 @@ return [
             'transaction_mode' => 'DEFERRED',
         ],
 
+        // Opsi SSL MySQL hanya ditambahkan bila ekstensi PDO MySQL tersedia dan nilai SSL diisi.
         'mysql' => [
             'driver' => 'mysql',
             'url' => env('DB_URL'),
@@ -64,6 +71,7 @@ return [
             ]) : [],
         ],
 
+        // Konfigurasi MariaDB memakai pola yang sama dengan MySQL karena keduanya menggunakan PDO MySQL.
         'mariadb' => [
             'driver' => 'mariadb',
             'url' => env('DB_URL'),
@@ -143,6 +151,7 @@ return [
     |
     */
 
+    // Redis dipakai untuk operasi biasa dan cache dengan database Redis yang berbeda.
     'redis' => [
 
         'client' => env('REDIS_CLIENT', 'phpredis'),

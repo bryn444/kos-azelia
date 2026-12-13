@@ -6,7 +6,7 @@
  */
 
 :root {
-  /* ===== PETA WARNA (PALET TERANG DENAH KOS - MODE PENGELOLA) ===== */
+  /* Palet terang ini dipakai untuk status kamar dan elemen denah pengelola. */
   --denah-paper: #FAFBFA;        /* Latar kertas gambar denah */
   --denah-surface: #FFFFFF;      /* Latar kartu panel detail & kontrol */
   --denah-soft-bg: #F1F4F3;      /* Latar chip fasilitas & area penunjang */
@@ -30,7 +30,7 @@
   --denah-warn-bg: #FFF6DC;      /* Latar kotak peringatan booking kedaluwarsa */
   --denah-warn-border: #D9A21B;  /* Garis kotak peringatan booking kedaluwarsa */
 
-  /* DITAMBAHKAN REVISI KAMAR 3: Pemetaan warna mode publik (.denah--publik) merujuk ke variabel publik.css */
+  /* Variabel mode publik merujuk ke warna halaman publik agar tema tetap selaras. */
   --denah-publik-paper: var(--warna-abu-muda);
   --denah-publik-surface: var(--warna-bg);
   --denah-publik-soft-bg: var(--warna-abu-muda);
@@ -53,7 +53,7 @@
   --denah-font: "DM Sans", "Poppins", system-ui, -apple-system, sans-serif;
 }
 
-/* DITAMBAHKAN REVISI KAMAR 3: Terapkan palet mode publik lewat pembungkus .denah--publik */
+/* Pembungkus .denah--publik mengganti variabel menjadi palet halaman publik. */
 .denah--publik {
   --denah-paper: var(--denah-publik-paper);
   --denah-surface: var(--denah-publik-surface);
@@ -83,7 +83,7 @@
   box-sizing: border-box;
 }
 
-/* ===== BARIS KONTROL LANTAI, SOROT KOSONG & MODE TAMPILAN ===== */
+/* Toolbar mengatur lantai, sorot kamar kosong, dan mode Denah atau Daftar. */
 .denah-toolbar {
   background: var(--denah-surface);
   border: 1px solid var(--denah-line);
@@ -205,7 +205,7 @@
   color: var(--denah-surface);
 }
 
-/* ===== TATA LETAK UTAMA DENAH (KIRI) & PANEL DETAIL (KANAN) ===== */
+/* Grid utama memisahkan denah di kiri dan panel detail di kanan. */
 .denah-main-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(320px, 0.85fr);
@@ -293,7 +293,7 @@
   font-weight: 700;
 }
 
-/* Wadah gulir mendatar pada mode pengelola bila layar sempit */
+/* Wadah gulir mendatar menjaga SVG tetap dapat dibaca pada layar sempit. */
 .denah-svg-scroll {
   width: 100%;
   max-width: 100%;
@@ -317,7 +317,7 @@
   height: auto;
 }
 
-/* DITAMBAHKAN REVISI KAMAR 3: Pada mode publik, denah selalu selebar kartu tanpa meluap ke kanan */
+/* Mode publik meniadakan gulir mendatar agar denah selalu sesuai lebar kartu. */
 .denah--publik .denah-svg-scroll {
   overflow-x: hidden;
 }
@@ -330,7 +330,7 @@
   height: auto;
 }
 
-/* Gaya elemen di dalam SVG denah */
+/* Gaya ini mengatur dinding, area, tangga, pintu, dan kamar di dalam SVG. */
 .denah-wall {
   fill: none;
   stroke: var(--denah-wall);

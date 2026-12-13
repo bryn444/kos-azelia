@@ -1,3 +1,10 @@
+{{--
+  NAMA FILE: resources/views/auth/ganti_password.blade.php
+  FUNGSI: Halaman formulir penggantian kata sandi wajib bagi pengguna yang baru masuk dengan sandi bawaan.
+  HALAMAN: Halaman Ganti Kata Sandi (/ganti-password).
+  CARA MENGUBAH: Sesuaikan struktur form atau teks instruksi keamanan di sini.
+--}}
+
 @extends('layouts.panel.main')
 
 {{-- 
@@ -10,22 +17,26 @@
 
 @section('content')
 {{-- ===== BAGIAN: FORM GANTI KATA SANDI ===== --}}
+{{-- Form ini mengirim kata sandi lama, baru, dan konfirmasi untuk divalidasi server. --}}
 <div class="row justify-content-center">
     <div class="col-md-7">
         <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white">
             <h2 class="fw-bold mb-3">Ganti Kata Sandi</h2>
 
             {{-- DITAMBAHKAN TAHAP 9B: Tampilkan pesan wajib ganti kata sandi bawaan --}}
+            {{-- Pesan wajib muncul bila akun ditandai masih memakai kata sandi bawaan. --}}
             @if(!empty($pesanWajib))
                 <div class="alert alert-warning rounded-4 p-3 fs-5 mb-4">
                     {{ $pesanWajib }}
                 </div>
             @endif
 
+            {{-- Instruksi ini menjelaskan aturan keamanan yang juga diterapkan oleh controller. --}}
             <div class="bg-light border rounded-4 p-3 mb-4 fs-6 text-muted">
                 Minimal {{ $minPanjang ?? 8 }} karakter, mengandung huruf dan angka, berbeda dari kata sandi lama, dan bukan kata sandi bawaan/terlarang.
             </div>
 
+            {{-- Konfirmasi kata sandi baru harus sama dengan field password_baru. --}}
             <form action="{{ route('password.change') }}" method="POST">
                 @csrf
 

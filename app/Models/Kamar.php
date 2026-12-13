@@ -13,6 +13,10 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
+/**
+ * Model untuk data kamar, relasi penghuni/foto, serta penentuan status dan posisi denah.
+ * Alasan: Mengumpulkan aturan kamar di satu tempat agar status dan slot denah konsisten.
+ */
 class Kamar extends Model
 {
     protected $table = 'kamar';

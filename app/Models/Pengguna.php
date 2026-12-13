@@ -11,6 +11,10 @@ namespace App\Models;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
+/**
+ * Model autentikasi pengguna dengan peran, preferensi notifikasi, dan status wajib ganti kata sandi.
+ * Alasan: Menjadi sumber data login serta aturan akses dan notifikasi untuk pengelola maupun pemilik.
+ */
 class Pengguna extends Authenticatable
 {
     use Notifiable;
@@ -32,6 +36,10 @@ class Pengguna extends Authenticatable
         'remember_token',
     ];
 
+    /**
+     * Menentukan tipe data otomatis untuk atribut wajib_ganti_password dan pengaturan_notifikasi.
+     * Alasan: Nilai boolean dan array harus langsung siap dipakai tanpa konversi manual.
+     */
     protected function casts(): array
     {
         return [

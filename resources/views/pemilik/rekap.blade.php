@@ -1,8 +1,16 @@
+{{--
+  NAMA FILE: resources/views/pemilik/rekap.blade.php
+  FUNGSI: Menampilkan rekapitulasi pemasukan bulanan dan grafik keuangan untuk pemilik kos.
+  HALAMAN: Panel Pemilik - Rekap.
+  CARA MENGUBAH: Sesuaikan komponen grafik atau statistik rekap di sini.
+--}}
+
 @extends('layouts.panel.main')
 
 @section('title', 'Rekap Pemilik - Kos Azelia')
 
 @section('content')
+{{-- Form bulan mengirim pilihan melalui GET dan langsung memuat ulang rekap. --}}
 <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
     <h2 class="fw-bold mb-0">Rekapitulasi Usaha Kos</h2>
     
@@ -13,6 +21,7 @@
 </div>
 
 <div class="row g-4 mb-5">
+    {{-- Tiga kartu menampilkan pemasukan, kamar terisi, dan penghuni belum bayar. --}}
     <div class="col-md-4">
         <div class="card border-0 shadow-sm rounded-4 p-4 text-white bg-primary">
             <h4 class="fs-5 text-white-50 fw-normal">Pemasukan Bulan Ini</h4>
@@ -35,7 +44,7 @@
 
 <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
     <h3 class="fw-bold mb-4">Grafik Pemasukan 6 Bulan Terakhir</h3>
-    <!-- Tinggi canvas diperbesar menjadi 420px agar font besar muat dengan nyaman -->
+    {{-- Tinggi canvas ditentukan agar label dan angka grafik tetap terbaca. --}}
     <div style="position: relative; height: 420px;">
         <canvas id="chartPemasukan"></canvas>
     </div>
@@ -45,6 +54,7 @@
 @section('scripts')
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
+    // Data label dan pemasukan diserialisasi dari controller ke grafik Chart.js.
     const ctx = document.getElementById('chartPemasukan').getContext('2d');
     new Chart(ctx, {
         type: 'bar',

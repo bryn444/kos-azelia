@@ -1,3 +1,10 @@
+{{--
+  NAMA FILE: resources/views/panel/log_aktivitas/index.blade.php
+  FUNGSI: Menampilkan halaman tabel log aktivitas sistem secara hanya baca untuk pengelola dan pemilik.
+  HALAMAN: Log Aktivitas Pengelola & Pemilik.
+  CARA MENGUBAH: Sesuaikan tata letak tabel atau filter pencarian log di sini.
+--}}
+
 @extends('layouts.panel.main')
 
 {{-- 
@@ -10,11 +17,13 @@
 
 @section('content')
 {{-- ===== BAGIAN: HEADER HALAMAN ===== --}}
+{{-- Judul tetap sederhana karena halaman ini hanya menampilkan riwayat aktivitas. --}}
 <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
     <h2 class="fw-bold mb-0">Log Aktivitas</h2>
 </div>
 
 {{-- ===== BAGIAN: FILTER TANGGAL DAN JENIS AKSI ===== --}}
+{{-- Filter dikirim dengan GET agar URL dapat dibagikan dan paginasi mempertahankan pilihan. --}}
 <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-white">
     <form action="{{ route($ruteLog) }}" method="GET" class="row g-3 align-items-end">
         <div class="col-md-4">
@@ -51,6 +60,7 @@
             </tr>
         </thead>
         <tbody>
+            {{-- Setiap baris ditampilkan hanya baca dan rincian dibuka dalam modal. --}}
             @forelse($logs as $log)
                 <tr>
                     <td class="text-nowrap">
@@ -76,7 +86,7 @@
                             Lihat rincian
                         </button>
 
-                        {{-- Modal rincian data lama & baru (di-escape, tanpa HTML) --}}
+                        {{-- Data lama dan baru di-escape agar tidak dijalankan sebagai HTML. --}}
                         <div class="modal fade" id="modalRincianLog{{ $log->id }}" tabindex="-1" aria-hidden="true">
                             <div class="modal-dialog modal-lg modal-dialog-centered">
                                 <div class="modal-content rounded-4 p-3 text-start">
@@ -117,7 +127,7 @@
     </table>
 </div>
 
-{{-- ===== BAGIAN: PAGINASI ===== --}}
+{{-- Paginasi mempertahankan filter tanggal dan jenis aksi dari query string. --}}
 <div class="mt-4">
     {{ $logs->links() }}
 </div>

@@ -15,6 +15,10 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Schema;
 use Throwable;
 
+/**
+ * Perintah CLI untuk menyinkronkan pengetahuan publik ke Asisten Kos API.
+ * Alasan: Data aman dikirim per kunci, sedangkan entri lama yang tidak lagi dipakai dapat dihapus.
+ */
 class SinkronAsistenCommand extends Command
 {
     protected $signature = 'kos:sinkron-asisten {--dry-run : Tampilkan data yang akan dikirim/dihapus tanpa mengubah data di API}';
@@ -41,7 +45,7 @@ class SinkronAsistenCommand extends Command
         $dihapus = 0;
         $gagal = 0;
 
-        // 1. Kirim/perbarui setiap entri target (info-{id}, tarif-kos, fasilitas-lantai-*)
+        // Setiap entri target dikirim dengan kunci yang sama agar pembaruan tidak membuat duplikat.
         foreach ($entriTarget as $key => $item) {
             if ($dryRun) {
                 $this->line("[DRY-RUN] PUT /admin/knowledge/{$key} | Judul: {$item['title']}");
@@ -64,7 +68,7 @@ class SinkronAsistenCommand extends Command
             }
         }
 
-        // 2. Hapus entri di API berkunci "info-*" yang sudah tidak ada di tabel informasi_kos
+        // Entri info lama yang tidak lagi ada di tabel dihapus agar chatbot tidak memakai data usang.
         $entriEksisting = null;
         if (!$dryRun) {
             $entriEksisting = $asistenKosService->daftarPengetahuan();
@@ -110,7 +114,7 @@ class SinkronAsistenCommand extends Command
     {
         $entri = [];
 
-        // Entri dari tabel informasi_kos dengan kunci info-{id}
+        // Kunci info-{id} menghubungkan satu baris informasi dengan satu entri API.
         $informasis = InformasiKos::query()->orderBy('id', 'asc')->get();
         foreach ($informasis as $info) {
             $key = 'info-' . $info->id;
@@ -129,7 +133,7 @@ class SinkronAsistenCommand extends Command
             ];
         }
 
-        // Entri ringkasan tarif publik (termurah & termahal saja; tanpa status kamar atau data penghuni)
+        // Tarif hanya mengirim nilai minimum dan maksimum, tanpa status kamar atau data penghuni.
         if (Schema::hasTable('kamar')) {
             $tarifMin = Kamar::query()->min('tarif');
             $tarifMax = Kamar::query()->max('tarif');
@@ -149,7 +153,7 @@ class SinkronAsistenCommand extends Command
             }
         }
 
-        // Entri ringkasan fasilitas per lantai dari config/denah.php
+        // Fasilitas lantai dibentuk dari konfigurasi agar tidak perlu membaca data kamar satu per satu.
         $lantaiConfig = config('denah.lantai', []);
         if (is_array($lantaiConfig)) {
             foreach ($lantaiConfig as $noLantai => $infoLantai) {

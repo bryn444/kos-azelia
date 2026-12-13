@@ -13,6 +13,10 @@ use App\Models\TambahanWaktu;
 use App\Notifications\TambahanWaktuDiberikan;
 use Throwable;
 
+/**
+ * Observer untuk memberi tahu pemilik saat pengelola memberikan tambahan waktu bayar.
+ * Alasan: Perubahan tenggat perlu tercatat sebagai kejadian yang dapat diawasi pemilik.
+ */
 class TambahanWaktuObserver
 {
     /**

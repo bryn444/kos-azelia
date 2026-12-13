@@ -10,6 +10,10 @@ namespace App\Console\Commands;
 use App\Models\Kamar;
 use Illuminate\Console\Command;
 
+/**
+ * Perintah CLI untuk menyamakan status kamar dengan keberadaan penghuni aktif.
+ * Alasan: Sinkronisasi dapat dijalankan manual atau terjadwal tanpa membuka halaman web.
+ */
 class SinkronStatusKamarCommand extends Command
 {
     protected $signature = 'kos:sinkron-status';
@@ -22,6 +26,7 @@ class SinkronStatusKamarCommand extends Command
      */
     public function handle(): int
     {
+        // Relasi penghuni aktif dimuat sekaligus agar pemeriksaan seluruh kamar tidak melakukan query berulang.
         $kamars = Kamar::with('penghuniAktif')->orderBy('nomor_kamar')->get();
         $diperbaiki = 0;
 

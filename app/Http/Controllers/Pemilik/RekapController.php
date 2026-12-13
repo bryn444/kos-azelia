@@ -1,4 +1,10 @@
 <?php
+/**
+ * NAMA FILE: app/Http/Controllers/Pemilik/RekapController.php
+ * FUNGSI: Mengelola rekapitulasi pemasukan bulanan, statistik kamar terisi, penghuni belum bayar, dan grafik 6 bulan terakhir.
+ * HALAMAN: Panel Pemilik - Rekap Keuangan.
+ * CARA MENGUBAH: Sesuaikan rentang bulan grafik atau perhitungan total pendapatan pada method index().
+ */
 
 namespace App\Http\Controllers\Pemilik;
 
@@ -8,23 +14,35 @@ use App\Models\Pembayaran;
 use App\Models\Penghuni;
 use App\Services\JatuhTempoService;
 use Carbon\Carbon;
+    /**
+     * Menampilkan ringkasan rekap keuangan dan statistik kos untuk pemilik.
+     * Alasan: Membantu pemilik memantau kesehatan finansial kos secara berkala.
+     */
 use Illuminate\Http\Request;
 
+/**
+ * Controller untuk menyiapkan rekap keuangan, jumlah kamar, tunggakan, dan grafik enam bulan.
+ * Alasan: Pemilik membutuhkan ringkasan finansial dan operasional dari data yang sama.
+ */
 class RekapController extends Controller
 {
+    /**
+     * Mengambil pemasukan bulan pilihan dan statistik kos untuk ditampilkan pada halaman rekap.
+     * Alasan: Grafik enam bulan dibuat berurutan agar tren pemasukan mudah dibaca.
+     */
     public function index(Request $request, JatuhTempoService $service)
     {
         $bulanSelected = $request->input('bulan', date('Y-m'));
 
-        // Pemasukan Bulan Dipilih (Hanya yang tidak dibatalkan)
+        // Pembayaran dibatalkan dikeluarkan agar rekap hanya menghitung pemasukan aktif.
         $totalPemasukanBulanIni = Pembayaran::where('periode_bulan', $bulanSelected)
             ->whereNull('dibatalkan_pada')
             ->sum('jumlah');
 
-        // Jumlah Kamar Terisi
+        // Jumlah kamar terisi diambil langsung dari status kamar yang tersimpan.
         $totalKamarTerisi = Kamar::where('status', 'terisi')->count();
 
-        // Jumlah Penghuni Belum Bayar
+        // Status setiap penghuni dihitung dari service agar aturan tunggakan konsisten.
         $penghuniAktif = Penghuni::with(['kamar', 'pembayaran', 'tambahanWaktu'])
             ->where('status', 'aktif')
             ->get();
@@ -37,16 +55,16 @@ class RekapController extends Controller
             }
         }
 
-        // Data Grafik 6 Bulan Terakhir (Diperbaiki agar urut dan tidak duplikat)
+        // Loop mundur dibuat berurutan dari bulan paling lama ke bulan terbaru.
         $labels6Bulan = [];
         $dataPemasukan6Bulan = [];
 
         for ($i = 5; $i >= 0; $i--) {
-            // Gunakan startOfMonth agar perhitungan bulan mundur ke belakang akurat
+            // startOfMonth menjaga pergeseran bulan tetap akurat meski tanggal saat ini berbeda.
             $date = Carbon::now()->startOfMonth()->subMonths($i);
             $keyBulan = $date->format('Y-m');
             
-            // Format label nama bulan dan tahun (Contoh: Mei 2026, Juni 2026, dst)
+            // Label memakai bahasa Indonesia untuk mudah dibaca pada grafik.
             $labels6Bulan[] = $date->locale('id')->translatedFormat('F Y');
 
             $total = Pembayaran::where('periode_bulan', $keyBulan)

@@ -1,13 +1,22 @@
+{{--
+  NAMA FILE: resources/views/pengelola/lainnya/edit.blade.php
+  FUNGSI: Menampilkan formulir ubah informasi atau aturan kos di panel pengelola.
+  HALAMAN: Panel Pengelola - Ubah Informasi Kos.
+  CARA MENGUBAH: Sesuaikan isian form ubah informasi kos di sini.
+--}}
+
 @extends('layouts.panel.main')
 
 @section('title', 'Ubah Informasi Kos - Kos Azelia')
 
 @section('content')
+{{-- Form mengisi nilai lama dan mengirim perubahan ke controller yang memvalidasi. --}}
 <div class="row justify-content-center">
     <div class="col-md-8">
         <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
             <h2 class="fw-bold mb-4">Ubah Informasi Kos</h2>
 
+            {{-- Nilai old dipakai bila validasi gagal agar perubahan belum tersimpan tidak hilang. --}}
             <form action="{{ route('pengelola.lainnya.update', $informasiKos->id) }}" method="POST">
                 @csrf
                 <div class="mb-4">

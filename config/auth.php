@@ -1,4 +1,10 @@
 <?php
+/**
+ * NAMA FILE: config/auth.php
+ * FUNGSI: Mengatur konfigurasi autentikasi (guard, provider model Pengguna, dan reset kata sandi).
+ * HALAMAN: Halaman Login, Ganti Kata Sandi, dan seluruh fitur yang memerlukan autentikasi pengguna.
+ * CARA MENGUBAH: Ubah driver, nama guard, atau model provider di file ini atau melalui .env.
+ */
 
 use App\Models\Pengguna;
 
@@ -62,6 +68,7 @@ return [
     */
 
     'providers' => [
+        // Model Pengguna dipilih melalui AUTH_MODEL; nilai bawaan adalah model App\Models\Pengguna.
         'users' => [
             'driver' => 'eloquent',
             'model' => env('AUTH_MODEL', Pengguna::class),
@@ -92,6 +99,7 @@ return [
     |
     */
 
+    // Pengaturan ini menentukan masa berlaku dan jeda permintaan reset kata sandi.
     'passwords' => [
         'users' => [
             'provider' => 'users',

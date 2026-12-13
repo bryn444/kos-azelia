@@ -15,6 +15,10 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 
+/**
+ * Controller untuk autentikasi, pembatasan percobaan login, logout, dan ganti kata sandi.
+ * Alasan: Proses keamanan dan pencatatan aktivitas dijaga di server agar semua alur login konsisten.
+ */
 class AuthController extends Controller
 {
     /**

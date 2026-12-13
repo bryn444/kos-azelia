@@ -1,6 +1,6 @@
 <?php
 /**
- * NAMA FILE: BerandaController.php (DIPERBARUI TAHAP 9A)
+ * NAMA FILE: app/Http/Controllers/Pengelola/BerandaController.php
  * FUNGSI: Menyiapkan ringkasan beranda pengelola, daftar jatuh tempo, dan item pada kartu "Perlu Dicek".
  * HALAMAN: Beranda Pengelola.
  * CARA MENGUBAH: Sesuaikan ambang batas pada config/kos.php bagian 'aturan'.
@@ -14,10 +14,14 @@ use App\Models\Penghuni;
 use App\Services\JatuhTempoService;
 use Carbon\Carbon;
 
+/**
+ * Controller untuk menyiapkan ringkasan beranda pengelola dan item yang perlu diperiksa.
+ * Alasan: Data tunggakan, status kamar, dan kamar unggulan dihitung bersama untuk satu tampilan.
+ */
 class BerandaController extends Controller
 {
     /**
-     * Menampilkan beranda pengelola beserta peringatan ketidaksesuaian data.
+     * Menampilkan beranda pengelola beserta ringkasan dan peringatan ketidaksesuaian data.
      * Alasan: Membantu pengelola mendeteksi dini tunggakan lama, status kamar tidak sesuai, dan kamar unggulan terisi.
      */
     public function index(JatuhTempoService $service)

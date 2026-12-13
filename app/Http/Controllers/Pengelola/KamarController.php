@@ -1,6 +1,6 @@
 <?php
 /**
- * NAMA FILE: KamarController.php (DIPERBARUI TAHAP 5A, TAHAP 8, TAHAP 9A, TAHAP 9B, REVISI KAMAR 1 & REVISI KAMAR 2)
+ * NAMA FILE: app/Http/Controllers/Pengelola/KamarController.php
  * FUNGSI: Mengelola CRUD kamar, penempatan denah, fasilitas, status booking, foto, dan log aktivitas.
  * HALAMAN: Panel Pengelola - Modul Kamar.
  * CARA MENGUBAH: Sesuaikan batas aturan pada config/kos.php dan config/denah.php.
@@ -18,6 +18,10 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
+/**
+ * Controller untuk mengelola kamar, denah, foto, booking, fasilitas, dan sinkronisasi status.
+ * Alasan: Semua aturan kamar dikumpulkan di satu alur agar form dan data database tetap konsisten.
+ */
 class KamarController extends Controller
 {
     /**

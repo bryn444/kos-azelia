@@ -10,6 +10,7 @@
 
 @section('content')
 {{-- ===== BAGIAN: HEADER PENGATURAN NOTIFIKASI PENGELOLA ===== --}}
+{{-- Header memuat tautan kembali ke daftar notifikasi pengelola. --}}
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
     <div>
         <h2 class="fw-bold mb-1">Pengaturan Notifikasi</h2>
@@ -22,7 +23,7 @@
     </a>
 </div>
 
-{{-- ===== BAGIAN: ERROR VALIDASI SERVER ===== --}}
+{{-- Semua error validasi ditampilkan agar jenis notifikasi yang salah mudah diperbaiki. --}}
 @if($errors->any())
     <div class="alert alert-danger fs-5 rounded-4 mb-4">
         <ul class="mb-0">
@@ -33,12 +34,13 @@
     </div>
 @endif
 
-{{-- ===== BAGIAN: FORM SAKLAR BESAR JENIS NOTIFIKASI ===== --}}
+{{-- Saklar mengirim kode jenis notifikasi yang dipilih ke controller. --}}
 <form action="{{ route('pengelola.notifikasi.pengaturan.simpan') }}" method="POST">
     @csrf
 
     <div class="d-flex flex-column gap-3 mb-4">
         @foreach($daftarJenis as $kode => $info)
+            {{-- Status aktif berasal dari preferensi akun yang sedang login. --}}
             @php
                 $aktif = (bool) ($statusAktif[$kode] ?? true);
             @endphp

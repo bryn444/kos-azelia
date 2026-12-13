@@ -288,6 +288,7 @@
 
             const harusOtomatisTutup = !tetapTerbuka && jenis !== 'error' && jenis !== 'peringatan';
 
+            // Menjadwalkan penutupan otomatis dan memulai ulang setelah timer dijeda.
             function jadwalTutup() {
                 if (!harusOtomatisTutup || dijeda) return;
                 waktuMulai = Date.now();
@@ -299,6 +300,7 @@
                 }, sisaMs);
             }
 
+            // Menyimpan sisa waktu saat pengguna mengarahkan pointer atau fokus ke kartu.
             function jedaTimer() {
                 if (!harusOtomatisTutup || dijeda) return;
                 dijeda = true;
@@ -309,6 +311,7 @@
                 sisaMs = Math.max(1000, sisaMs - (Date.now() - waktuMulai));
             }
 
+            // Melanjutkan hitung mundur dengan sisa waktu yang tersimpan.
             function lanjutTimer() {
                 if (!harusOtomatisTutup || !dijeda) return;
                 dijeda = false;

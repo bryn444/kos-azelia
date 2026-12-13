@@ -1,3 +1,11 @@
+/**
+ * NAMA FILE: public/css/panel.css
+ * FUNGSI: Mengatur tata letak, ukuran teks, warna, sidebar, dan form panel pengelola serta pemilik.
+ * HALAMAN: Seluruh halaman panel pengelola dan pemilik.
+ * CARA MENGUBAH: Ubah variabel warna dan ukuran pada blok :root di bagian atas.
+ */
+
+/* Variabel utama panel dipakai untuk warna, status, dan konsistensi komponen. */
 :root {
     --panel-bg: #F5F7FA;
     --panel-primary: #3B5F8A;
@@ -8,6 +16,7 @@
     --status-hijau: #198754;
 }
 
+/* Gaya dasar membuat seluruh panel memakai font, ukuran, dan warna yang sama. */
 body {
     background-color: var(--panel-bg);
     color: var(--panel-text);
@@ -24,11 +33,13 @@ h2 {
     font-size: 28px !important;
 }
 
+/* Wrapper membentuk sidebar tetap dan area konten yang fleksibel. */
 .panel-wrapper {
     display: flex;
     min-height: 100vh;
 }
 
+/* Sidebar desktop tetap terlihat di sisi kiri pada layar besar. */
 .sidebar-desktop {
     width: 280px;
     background-color: var(--panel-white);
@@ -54,18 +65,21 @@ h2 {
     color: var(--panel-white);
 }
 
+/* Area konten mengisi ruang selain sidebar dan memanjang ke bawah. */
 .main-content-area {
     flex: 1;
     display: flex;
     flex-direction: column;
 }
 
+/* Margin kiri diberikan hanya saat sidebar desktop benar-benar ditampilkan. */
 @media (min-width: 992px) {
     .main-content-area {
         margin-left: 280px;
     }
 }
 
+/* Tombol utama memakai warna panel dan tinggi minimum yang mudah disentuh. */
 .btn-primary {
     background-color: var(--panel-primary) !important;
     border-color: var(--panel-primary) !important;
@@ -73,6 +87,7 @@ h2 {
     font-size: 20px;
 }
 
+/* Form memakai tinggi dan ukuran teks besar agar nyaman pada layar panel. */
 .form-control, .form-select {
     min-height: 60px;
     font-size: 20px;
@@ -85,6 +100,7 @@ h2 {
     box-shadow: 0 0 0 0.25rem rgba(59, 95, 138, 0.25);
 }
 
+/* Navigasi bawah ditempatkan di atas konten pada layar mobile. */
 .mobile-bottom-nav {
     z-index: 1030;
     background-color: var(--panel-white);
@@ -96,13 +112,14 @@ h2 {
     font-weight: 500;
 }
 
+/* Padding bawah disediakan agar konten tidak tertutup navigasi mobile. */
 @media (max-width: 991.98px) {
     main.container-fluid {
         padding-bottom: 90px !important;
     }
 }
 
-/* Samakan semua warna primer Bootstrap dengan biru baja panel */
+/* Warna primer Bootstrap diselaraskan dengan biru baja panel. */
 .text-primary {
     color: var(--panel-primary) !important;
 }

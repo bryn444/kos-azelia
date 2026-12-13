@@ -20,6 +20,7 @@
     --popup-jarak-bawah-hp: 96px;
 }
 
+/* Tombol notifikasi dipaksa memenuhi tinggi minimum untuk aksesibilitas. */
 .notif-btn-60 {
     min-height: 60px;
     display: inline-flex;
@@ -27,16 +28,19 @@
     justify-content: center;
 }
 
+/* Kartu notifikasi memakai warna panel dan garis batas yang lembut. */
 .notif-kartu-item {
     background-color: var(--popup-bg);
     color: var(--popup-text);
     border: 1px solid var(--popup-surface);
 }
 
+/* Garis kiri menandai kartu yang belum dibaca. */
 .notif-kartu-belum-dibaca {
     border-left: 6px solid var(--popup-accent);
 }
 
+/* Ikon kategori dibuat sebagai kotak berukuran tetap. */
 .notif-badge-ikon {
     width: 52px;
     height: 52px;
@@ -57,7 +61,7 @@
     cursor: pointer;
 }
 
-/* Wadah utama pop up di kanan bawah layar desktop */
+/* Wadah pop-up menumpuk kartu di kanan bawah layar desktop. */
 #wadah-popup {
     position: fixed;
     right: 20px;
@@ -76,7 +80,7 @@
     font-size: var(--popup-teks-pengelola);
 }
 
-/* Di layar HP: selebar penuh di bagian bawah dan di atas menu bawah + safe area */
+/* Pada HP, pop-up selebar layar dan berada di atas menu bawah serta safe area. */
 @media (max-width: 991.98px) {
     #wadah-popup {
         left: 0;
@@ -88,6 +92,7 @@
     }
 }
 
+/* Kartu pop-up memakai warna jenis pesan pada garis kiri. */
 .popup-kartu {
     pointer-events: auto;
     background-color: var(--popup-bg);
@@ -118,6 +123,7 @@
     border-left-color: var(--popup-info);
 }
 
+/* Baris atas menyatukan ikon, judul, dan pesan. */
 .popup-baris-atas {
     display: flex;
     align-items: flex-start;
@@ -169,6 +175,7 @@
     word-break: break-word;
 }
 
+/* Baris aksi membungkus tombol utama dan tutup agar tetap rapi. */
 .popup-aksi-baris {
     display: flex;
     flex-wrap: wrap;
@@ -206,6 +213,7 @@
     outline-offset: 2px;
 }
 
+/* Animasi dinonaktifkan bagi pengguna yang meminta gerakan minimum. */
 @media (prefers-reduced-motion: reduce) {
     .popup-kartu {
         transition: none !important;

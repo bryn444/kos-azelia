@@ -10,8 +10,16 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
+/**
+ * Migration untuk menandai seluruh akun lama agar wajib mengganti kata sandi bawaan.
+ * Alasan: Perubahan keamanan ini diterapkan pada akun yang sudah ada sekaligus.
+ */
 return new class extends Migration
 {
+    /**
+     * Menambah kolom wajib_ganti_password lalu mengaktifkannya untuk semua akun lama.
+     * Alasan: Akun lama perlu dipaksa memperbarui sandi sebelum masuk ke fitur utama.
+     */
     public function up(): void
     {
         // DITAMBAHKAN TAHAP 9B: Tambah kolom wajib_ganti_password pada tabel pengguna
@@ -23,6 +31,10 @@ return new class extends Migration
         DB::table('pengguna')->update(['wajib_ganti_password' => true]);
     }
 
+    /**
+     * Menghapus kolom wajib_ganti_password saat rollback.
+     * Alasan: Skema pengguna dikembalikan ke kondisi sebelum aturan ini ditambahkan.
+     */
     public function down(): void
     {
         Schema::table('pengguna', function (Blueprint $table) {

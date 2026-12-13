@@ -17,6 +17,10 @@ use App\Services\DenahPublikService;
 use App\Services\LatarBerandaService;
 use Illuminate\Http\Request;
 
+/**
+ * Controller untuk menyiapkan halaman publik, detail kamar, dan pemrosesan Tanya Asisten.
+ * Alasan: Alur publik harus menjaga privasi serta tetap memberi jawaban bila layanan API tidak tersedia.
+ */
 class PublikController extends Controller
 {
     /**
@@ -111,7 +115,7 @@ class PublikController extends Controller
             $request->session()->put('asisten_sesi_id', $sesiId);
         }
 
-        // DITAMBAHKAN TAHAP 11: Cek pertanyaan ketersediaan langsung dari database sebelum panggil API chatbot
+        // Pertanyaan ketersediaan dijawab dari database agar data terbaru tidak bergantung pada API.
         if ($asistenKetersediaan->cocokPertanyaanKetersediaan($pertanyaan)) {
             $hasil = $asistenKetersediaan->jawab();
             $payload = [
@@ -121,7 +125,7 @@ class PublikController extends Controller
                 'wa_url' => $hasil['wa_url'] ?? null,
             ];
         } else {
-            // DITAMBAHKAN TAHAP 11: Panggil API chatbot bila aktif; bila gagal, gunakan jawaban cadangan
+            // API dipanggil hanya untuk pertanyaan selain ketersediaan dan bila layanan aktif.
             $responApi = null;
             if ($asistenKosService->aktif()) {
                 $responApi = $asistenKosService->tanya($pertanyaan, $sesiId);
@@ -172,6 +176,7 @@ class PublikController extends Controller
      */
     private function jawabanCadanganKataKunci(string $pertanyaan): array
     {
+        // Pencocokan dibuat huruf kecil agar kata kunci tidak bergantung pada kapitalisasi.
         $keyword = strtolower(trim($pertanyaan));
         $informasis = InformasiKos::all();
 
@@ -196,6 +201,7 @@ class PublikController extends Controller
             }
         }
 
+        // Nomor WhatsApp dibersihkan dari tanda baca agar URL wa.me tetap valid.
         $nomorWa = preg_replace('/[^0-9]/', '', (string) config('kos.whatsapp', ''));
         $pesan = 'Halo, saya ingin menanyakan informasi mengenai Kos Azelia.';
 

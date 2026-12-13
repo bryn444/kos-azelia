@@ -1,3 +1,10 @@
+{{--
+  NAMA FILE: resources/views/pemilik/riwayat_pembayaran.blade.php
+  FUNGSI: Menampilkan riwayat transaksi pembayaran sewa untuk pemilik kos.
+  HALAMAN: Panel Pemilik - Riwayat Pembayaran.
+  CARA MENGUBAH: Sesuaikan tabel atau filter riwayat pembayaran di sini.
+--}}
+
 @extends('layouts.panel.main')
 
 @section('title', 'Riwayat Pembayaran - Kos Azelia')
@@ -5,7 +12,7 @@
 @section('content')
 <h2 class="fw-bold mb-4">Riwayat Pembayaran Sewa</h2>
 
-<!-- Filter Form -->
+{{-- Filter GET mempertahankan pilihan bulan dan penghuni pada URL. --}}
 <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-white">
     <form action="{{ route('pemilik.riwayat_pembayaran') }}" method="GET" class="row g-3">
         <div class="col-md-5">
@@ -46,7 +53,9 @@
                     <td><strong>{{ $r->penghuni->nama_lengkap ?? '-' }}</strong></td>
                     <td>{{ $r->penghuni->kamar->nomor_kamar ?? '-' }}</td>
                     <td>{{ \Carbon\Carbon::parse($r->tanggal_jatuh_tempo)->format('d-m-Y') }}</td>
+                    {{-- Pembayaran dibatalkan ditandai dengan garis dan status merah. --}}
                     <td>
+                        {{-- Alasan pembatalan ditampilkan hanya untuk transaksi yang dibatalkan. --}}
                         @if($r->dibatalkan_pada)
                             <del>Rp{{ number_format($r->jumlah, 0, ',', '.') }}</del>
                         @else

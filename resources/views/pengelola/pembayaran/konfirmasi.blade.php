@@ -10,12 +10,14 @@
 
 @section('content')
 @php
+    // Nilai lama dipakai untuk menentukan apakah kotak konfirmasi ekstra perlu muncul.
     $nilaiJumlahSekarang = (int) old('jumlah', $jumlahDefault);
     $nominalBedaSekarang = ($nilaiJumlahSekarang !== (int) $tarifKamar);
     $tampilkanKotakNominalBeda = $nominalBedaSekarang || $errors->has('konfirmasi_nominal_beda') || $errors->has('catatan');
 
     $tglBayarSekarang = old('tanggal_bayar', $tanggalBayarDefault);
     $selisihHariLalu = 0;
+    // Parsing tanggal dibungkus agar input tidak valid tidak menghentikan halaman.
     try {
         $tglParsed = \Carbon\Carbon::parse($tglBayarSekarang)->startOfDay();
         if ($tglParsed->lessThan(\Carbon\Carbon::today())) {
@@ -33,6 +35,7 @@
         <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
             <h2 class="fw-bold mb-4 text-primary">Konfirmasi Pembayaran Sewa</h2>
 
+            {{-- Pesan error sesi ditampilkan sebelum error validasi field. --}}
             @if(session('error'))
                 <div class="alert alert-danger rounded-4 p-3 mb-4 fs-6">
                     {{ session('error') }}
@@ -50,6 +53,7 @@
                 </div>
             @endif
 
+            {{-- Token idempotensi dikirim untuk mencegah pembayaran tersimpan dua kali. --}}
             <form action="{{ route('pengelola.pembayaran.store') }}" method="POST" id="formKonfirmasiPembayaran">
                 @csrf
                 <input type="hidden" name="penghuni_id" value="{{ $penghuni->id }}">
@@ -57,7 +61,7 @@
                 <input type="hidden" name="periode_bulan" value="{{ $jatuhTempo->format('Y-m') }}">
                 <input type="hidden" name="idempotency_token" value="{{ $tokenIdempoten }}">
 
-                {{-- ===== BAGIAN: KOTAK RINGKASAN BESAR ===== --}}
+                {{-- Ringkasan memperlihatkan penghuni, periode, tarif, dan pembayaran terakhir. --}}
                 <div class="bg-light border rounded-4 p-4 mb-4 fs-5">
                     <div class="row mb-2">
                         <div class="col-sm-5 text-muted">Nama Penghuni:</div>
@@ -91,7 +95,7 @@
                     </div>
                 </div>
 
-                {{-- ===== BAGIAN: TANGGAL BAYAR & KONFIRMASI TANGGAL LAMA ===== --}}
+                {{-- Tanggal lama memerlukan centang konfirmasi bila melewati batas hari. --}}
                 <div class="mb-4">
                     <label class="form-label fs-5 fw-semibold">Tanggal Terima Uang Tunai</label>
                     <input
@@ -127,7 +131,7 @@
                     </div>
                 </div>
 
-                {{-- ===== BAGIAN: NOMINAL & KONFIRMASI BEDA TARIF ===== --}}
+                {{-- Nominal berbeda tarif memerlukan centang dan catatan wajib. --}}
                 <div class="mb-4">
                     <label class="form-label fs-5 fw-semibold">Jumlah Pembayaran (Rp)</label>
                     <input
@@ -177,7 +181,7 @@
                     </div>
                 </div>
 
-                {{-- ===== BAGIAN: TOMBOL SIMPAN & BATAL ===== --}}
+                {{-- Tombol simpan dinonaktifkan sementara untuk mencegah klik ganda. --}}
                 <div class="d-flex gap-3">
                     <button type="submit" id="btnSimpanPembayaran" class="btn btn-primary btn-lg rounded-pill px-5 py-3 fw-bold fs-4 flex-fill">Ya, Simpan</button>
                     <a href="{{ route('pengelola.pembayaran') }}" class="btn btn-secondary btn-lg rounded-pill px-5 py-3 fw-bold fs-4">Batal</a>
@@ -199,6 +203,7 @@
         const kotakTanggal = document.getElementById('kotakKonfirmasiTanggalLama');
         const teksTombolAwal = btnSimpan ? btnSimpan.textContent : 'Ya, Simpan';
 
+        // Reset tombol dipanggil saat halaman kembali dari cache browser.
         function resetTombol() {
             if (btnSimpan) {
                 btnSimpan.disabled = false;
@@ -206,6 +211,7 @@
             }
         }
 
+        // Kotak konfirmasi nominal ditampilkan bila jumlah tidak sama dengan tarif kamar.
         function periksaNominal() {
             if (!inputJumlah || !kotakNominal) return;
             const nilai = parseInt(inputJumlah.value, 10);
@@ -215,6 +221,7 @@
             }
         }
 
+        // Kotak konfirmasi tanggal ditampilkan bila tanggal lebih lama dari batas.
         function periksaTanggal() {
             if (!inputTanggal || !kotakTanggal || !inputTanggal.value) return;
             const batasHari = parseInt(inputTanggal.getAttribute('data-batas-hari'), 10) || 30;

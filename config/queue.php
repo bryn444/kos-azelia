@@ -1,4 +1,10 @@
 <?php
+/**
+ * NAMA FILE: config/queue.php
+ * FUNGSI: Mengatur koneksi antrean pekerjaan latar belakang (queue) seperti database, redis, sync, atau SQS.
+ * HALAMAN: Digunakan di latar belakang untuk pemrosesan tugas asinkron dan pengiriman notifikasi masal.
+ * CARA MENGUBAH: Ubah driver antrean default atau parameter koneksi di file ini atau .env.
+ */
 
 return [
 
@@ -35,6 +41,7 @@ return [
             'driver' => 'sync',
         ],
 
+        // Antrean database menyimpan pekerjaan pada tabel jobs agar dapat diproses kemudian.
         'database' => [
             'driver' => 'database',
             'connection' => env('DB_QUEUE_CONNECTION'),
@@ -81,6 +88,7 @@ return [
             'driver' => 'background',
         ],
 
+        // Failover mencoba antrean deferred bila koneksi database tidak tersedia.
         'failover' => [
             'driver' => 'failover',
             'connections' => [
@@ -120,6 +128,7 @@ return [
     |
     */
 
+    // Pekerjaan yang gagal dicatat pada tabel failed_jobs untuk diperiksa atau dicoba ulang.
     'failed' => [
         'driver' => env('QUEUE_FAILED_DRIVER', 'database-uuids'),
         'database' => env('DB_CONNECTION', 'sqlite'),

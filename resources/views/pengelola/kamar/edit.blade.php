@@ -1,3 +1,10 @@
+{{--
+  NAMA FILE: resources/views/pengelola/kamar/edit.blade.php
+  FUNGSI: Menampilkan formulir ubah data kamar beserta pengelolaan foto dan status booking di panel pengelola.
+  HALAMAN: Panel Pengelola - Ubah Kamar.
+  CARA MENGUBAH: Sesuaikan isian form ubah kamar atau galeri foto di sini.
+--}}
+
 @extends('layouts.panel.main')
 
 {{-- 
@@ -10,7 +17,7 @@
 
 @section('content')
 @php
-    // DITAMBAHKAN TAHAP 8: Cek apakah kamar pernah/sedang dihuni atau berstatus terisi untuk status tombol hapus
+    // Pemeriksaan ini menentukan apakah tombol hapus boleh aktif atau harus dinonaktifkan.
     $punyaPenghuni = $kamar->penghuni()->exists();
     $sedangTerisi = $kamar->status === 'terisi' || $kamar->penghuniAktif !== null;
     $tidakBisaDihapus = $punyaPenghuni || $sedangTerisi;
@@ -20,7 +27,7 @@
             ? "Kamar {$kamar->nomor_kamar} tidak bisa dihapus karena statusnya sedang terisi."
             : null);
 
-    // DITAMBAHKAN TAHAP 9A: Hitung apakah tarif input saat ini berbeda > batas persen dari tarif lama
+    // Persentase perubahan menentukan apakah konfirmasi tarif ekstra perlu ditampilkan.
     $tarifLama = (int) $kamar->tarif;
     $tarifInputSekarang = (int) old('tarif', $tarifLama);
     $persenBedaSekarang = ($tarifLama > 0) ? (abs($tarifInputSekarang - $tarifLama) / $tarifLama) * 100 : 0;
@@ -29,7 +36,7 @@
         ?? $errors->first('yakin_tarif_berubah')
         ?? ('Tarif berubah dari Rp' . number_format($tarifLama, 0, ',', '.') . ' menjadi Rp' . number_format($tarifInputSekarang, 0, ',', '.') . '. Periksa kembali.');
 
-    // DITAMBAHKAN REVISI KAMAR 1: Siapkan nilai awal lantai/slot denah, fasilitas checkbox vs tambahan, dan status booking
+    // Nilai lama dipersiapkan agar form tetap menampilkan pilihan yang sudah tersimpan.
     $lantaiOld = old('lantai_denah', $kamar->lantai_denah !== null ? (string) $kamar->lantai_denah : '');
     $slotOld = old('denah_slot', $kamar->denah_slot ?? '');
 
@@ -63,14 +70,14 @@
             <form action="{{ route('pengelola.kamar.update', $kamar->id) }}" method="POST">
                 @csrf
                 
-                {{-- ===== BAGIAN: IDENTITAS & TARIF KAMAR ===== --}}
+                {{-- Identitas dan tarif digunakan untuk memvalidasi perubahan besar. --}}
                 <div class="mb-4">
                     <label class="form-label fs-5 fw-semibold">Nomor Kamar</label>
                     <input type="text" name="nomor_kamar" class="form-control form-control-lg fs-5 rounded-pill px-4 @error('nomor_kamar') is-invalid @enderror" value="{{ old('nomor_kamar', $kamar->nomor_kamar) }}" required>
                     @error('nomor_kamar')<div class="invalid-feedback fs-6">{{ $message }}</div>@enderror
                 </div>
 
-                {{-- Tarif Sewa, Pratinjau Rupiah & Konfirmasi Perubahan Besar --}}
+                {{-- Pratinjau rupiah membantu pengelola membaca nominal sebelum disimpan. --}}
                 <div class="mb-4">
                     <label class="form-label fs-5 fw-semibold">Tarif Sewa Per Bulan (Rp)</label>
                     <input
@@ -92,7 +99,7 @@
                     </small>
                     @error('tarif')<div class="invalid-feedback fs-6">{{ $message }}</div>@enderror
 
-                    {{-- DITAMBAHKAN TAHAP 9A: Kotak konfirmasi ekstra bila perubahan tarif melebihi batas persen --}}
+                    {{-- Kotak ini muncul bila perubahan tarif melewati batas persentase. --}}
                     <div id="kotakKonfirmasiTarif" class="alert alert-warning rounded-4 p-3 mt-3 {{ $perluCentangTarif ? '' : 'd-none' }}">
                         <div class="fw-bold fs-6 text-dark mb-2" id="teksPeringatanTarif">{{ $teksPeringatanTarif }}</div>
                         <div class="form-check">
@@ -112,14 +119,14 @@
                     </div>
                 </div>
 
-                {{-- Ukuran Kamar (Opsional) --}}
+                {{-- Ukuran kamar bersifat opsional dan dibatasi 30 karakter. --}}
                 <div class="mb-4">
                     <label class="form-label fs-5 fw-semibold">Ukuran Kamar (Opsional)</label>
                     <input type="text" name="ukuran" class="form-control form-control-lg fs-5 rounded-pill px-4 @error('ukuran') is-invalid @enderror" value="{{ old('ukuran', $kamar->ukuran) }}" maxlength="30" placeholder="Contoh: 3 x 4 m">
                     @error('ukuran')<div class="invalid-feedback fs-6">{{ $message }}</div>@enderror
                 </div>
 
-                {{-- ===== BAGIAN: PENEMPATAN DI DENAH (REVISI KAMAR 1) ===== --}}
+                {{-- Pemilihan lantai dan slot harus cocok dengan konfigurasi denah. --}}
                 <div class="mb-4 p-4 bg-light rounded-4 border">
                     <div class="d-flex align-items-center gap-3 mb-3">
                         <div class="bg-primary text-white rounded-3 d-flex align-items-center justify-content-center p-2">
@@ -161,7 +168,7 @@
                     </div>
                 </div>
 
-                {{-- ===== BAGIAN: FASILITAS KAMAR (REVISI KAMAR 1) ===== --}}
+                {{-- Fasilitas standar dipilih lewat checkbox dan fasilitas lain dipisah koma. --}}
                 <div class="mb-4 p-4 bg-light rounded-4 border">
                     <div class="d-flex align-items-center gap-3 mb-3">
                         <div class="bg-primary text-white rounded-3 d-flex align-items-center justify-content-center p-2">
@@ -210,7 +217,7 @@
                     </div>
                 </div>
 
-                {{-- ===== BAGIAN: STATUS KAMAR & BOOKING (TAHAP 9A & REVISI KAMAR 1) ===== --}}
+                {{-- Booking dinonaktifkan saat kamar sedang dihuni penghuni aktif. --}}
                 <div class="mb-4 p-4 bg-light rounded-4 border">
                     <div class="fs-5 fw-semibold">
                         Status Kamar Saat Ini:
@@ -290,7 +297,7 @@
                     </div>
                 </div>
 
-                {{-- ===== BAGIAN: DESKRIPSI, UNGGULAN & FOTO STANDAR ===== --}}
+                {{-- Deskripsi, penanda unggulan, dan foto standar dikelola pada bagian ini. --}}
                 {{-- DITAMBAHKAN TAHAP 5A: Deskripsi Singkat Kamar --}}
                 <div class="mb-4">
                     <label class="form-label fs-5 fw-semibold">Deskripsi Singkat Kamar (Opsional, Maks 300 karakter)</label>

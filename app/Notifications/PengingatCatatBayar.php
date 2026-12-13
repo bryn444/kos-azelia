@@ -10,6 +10,10 @@ namespace App\Notifications;
 
 use Illuminate\Notifications\Notification;
 
+/**
+ * Notifikasi database yang menggabungkan pengingat jatuh tempo dan tunggakan harian.
+ * Alasan: Satu kartu ringkas mengurangi jumlah notifikasi yang harus dibaca pengelola.
+ */
 class PengingatCatatBayar extends Notification
 {
     /**
@@ -40,6 +44,7 @@ class PengingatCatatBayar extends Notification
      */
     public function toDatabase(object $notifiable): array
     {
+        // Ringkasan dipotong agar pesan tidak terlalu panjang pada layar kecil.
         $ringkasHariIni =$this->formatDaftarRingkas($this->daftarHariIni);$ringkasBesok = $this->formatDaftarRingkas($this->daftarBesok);
         $jumlahMenunggak = count($this->daftarMenunggak);
 
@@ -71,6 +76,7 @@ class PengingatCatatBayar extends Notification
         }
 
         $maksTampil = 5;
+        // Item kelebihan dijumlahkan agar nama penghuni tidak membanjiri pesan.
         $potongan = array_slice($item, 0, $maksTampil);$sisa = $total - count($potongan);
 
         if ($sisa > 0) {

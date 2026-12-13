@@ -1,4 +1,10 @@
 <?php
+/**
+ * NAMA FILE: config/mail.php
+ * FUNGSI: Mengatur pengiriman surel (SMTP, Log, Resend, Postmark) dan alamat pengirim global.
+ * HALAMAN: Halaman reset kata sandi, notifikasi surel, dan pemberitahuan sistem.
+ * CARA MENGUBAH: Ubah mailer default atau konfigurasi kredensial SMTP pada file ini atau .env.
+ */
 
 return [
 
@@ -37,6 +43,7 @@ return [
 
     'mailers' => [
 
+        // SMTP dipakai untuk mengirim surel melalui server mail dengan kredensial dari .env.
         'smtp' => [
             'transport' => 'smtp',
             'scheme' => env('MAIL_SCHEME'),
@@ -79,6 +86,7 @@ return [
             'transport' => 'array',
         ],
 
+        // Failover mencoba mailer berikutnya bila pengiriman melalui SMTP gagal.
         'failover' => [
             'transport' => 'failover',
             'mailers' => [
@@ -110,6 +118,7 @@ return [
     |
     */
 
+    // Alamat ini menjadi identitas pengirim bawaan untuk semua surel aplikasi.
     'from' => [
         'address' => env('MAIL_FROM_ADDRESS', 'hello@example.com'),
         'name' => env('MAIL_FROM_NAME', env('APP_NAME', 'Laravel')),

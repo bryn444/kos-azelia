@@ -1,4 +1,10 @@
 <?php
+/**
+ * NAMA FILE: config/logging.php
+ * FUNGSI: Mengatur kanal pencatatan log aplikasi (stack, single, daily, slack, dll) menggunakan Monolog.
+ * HALAMAN: Digunakan di latar belakang untuk merekam galat, peringatan, dan aktivitas sistem.
+ * CARA MENGUBAH: Ubah kanal log default atau tambahkan aturan penanganan log baru.
+ */
 
 use Monolog\Handler\NullHandler;
 use Monolog\Handler\StreamHandler;
@@ -52,6 +58,7 @@ return [
 
     'channels' => [
 
+        // Stack menggabungkan beberapa kanal sehingga satu pesan dapat dicatat ke lebih dari satu tujuan.
         'stack' => [
             'driver' => 'stack',
             'channels' => explode(',', (string) env('LOG_STACK', 'single')),
@@ -65,6 +72,7 @@ return [
             'replace_placeholders' => true,
         ],
 
+        // Kanal daily membuat file log baru berdasarkan tanggal dan membatasi jumlah file lama.
         'daily' => [
             'driver' => 'daily',
             'path' => storage_path('logs/laravel.log'),
@@ -126,6 +134,7 @@ return [
             'replace_placeholders' => true,
         ],
 
+        // Kanal null membuang pesan log dan dipakai bila pencatatan tidak diperlukan.
         'null' => [
             'driver' => 'monolog',
             'handler' => NullHandler::class,

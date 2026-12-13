@@ -12,8 +12,16 @@ use App\Models\InformasiKos;
 use App\Services\AsistenKosService;
 use Throwable;
 
+/**
+ * Observer untuk menyinkronkan perubahan informasi kos ke layanan Asisten Kos API.
+ * Alasan: Sinkronisasi dilakukan otomatis saat model berubah tanpa mengubah controller.
+ */
 class InformasiKosObserver
 {
+    /**
+     * Menyimpan service Asisten Kos API yang dipakai oleh semua method observer.
+     * Alasan: Service dibagikan agar koneksi dan aturan aktifnya tetap terpusat.
+     */
     public function __construct(
         private readonly AsistenKosService $asistenKosService
     ) {}
@@ -47,6 +55,7 @@ class InformasiKosObserver
                 return;
             }
 
+            // Kunci ini memastikan satu baris informasi selalu memperbarui entri yang sama di API.
             $key = 'info-' . $informasiKos->id;
             $this->asistenKosService->hapusPengetahuan($key);
         } catch (Throwable $e) {
@@ -65,6 +74,7 @@ class InformasiKosObserver
                 return;
             }
 
+            // Kunci yang sama dipakai saat membuat dan mengubah entri agar tidak duplikat.
             $key = 'info-' . $informasiKos->id;
             $kategori = trim((string) $informasiKos->kategori);
             $judul = trim((string) $informasiKos->judul);

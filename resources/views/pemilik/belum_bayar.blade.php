@@ -1,3 +1,10 @@
+{{--
+  NAMA FILE: resources/views/pemilik/belum_bayar.blade.php
+  FUNGSI: Menampilkan daftar penghuni yang belum lunas atau menunggak di panel pemilik.
+  HALAMAN: Panel Pemilik - Belum Bayar.
+  CARA MENGUBAH: Sesuaikan tampilan kartu atau tabel daftar belum bayar di sini.
+--}}
+
 @extends('layouts.panel.main')
 
 @section('title', 'Daftar Belum Bayar - Kos Azelia')
@@ -5,6 +12,7 @@
 @section('content')
 <h2 class="fw-bold mb-4">Daftar Penghuni Belum Bayar</h2>
 
+{{-- Status warna membedakan menunggak dari jatuh tempo atau belum bayar. --}}
 <div class="table-responsive bg-white rounded-4 shadow-sm p-3">
     <table class="table table-hover align-middle mb-0" style="font-size: 18px;">
         <thead class="table-light">
@@ -17,6 +25,7 @@
             </tr>
         </thead>
         <tbody>
+            {{-- Tambahan waktu aktif ditampilkan sebagai keterangan tenggat baru. --}}
             @forelse($daftarBelumBayar as $p)
                 <tr>
                     <td class="fw-bold text-primary fs-4">{{ $p->kamar->nomor_kamar ?? '-' }}</td>

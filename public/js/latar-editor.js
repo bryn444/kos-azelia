@@ -29,14 +29,17 @@
     if (!elDataAwal) return;
     const konfigurasi = JSON.parse(elDataAwal.textContent);
 
+    // Menyalin objek secara mendalam agar riwayat undo tidak berbagi referensi.
     function salinDalam(data) {
         return JSON.parse(JSON.stringify(data));
     }
 
+    // Membulatkan koordinat agar data posisi tetap konsisten dua angka desimal.
     function bulatkan(angka) {
         return Math.round(angka * 100) / 100;
     }
 
+    // Mengubah data server menjadi struktur foto yang selalu memiliki atribut laptop dan HP.
     function normalisasiItem(raw) {
         const lap = raw.laptop || {
             jangkar: raw.jangkar || "atas",
@@ -106,10 +109,12 @@
     const elJumlahGambar = document.getElementById("le-jumlah-gambar");
     const elInputUnggah = document.getElementById("le-input-unggah");
 
+    // Mengembalikan lebar kanvas logis sesuai perangkat Laptop atau HP.
     function getLebarLogis() {
         return perangkatAktif === "hp" ? LEBAR_LOGIS_HP : LEBAR_LOGIS_LAPTOP;
     }
 
+    // Membaca posisi foto untuk perangkat aktif atau jatuh ke posisi Laptop.
     function bacaPropertiFoto(foto) {
         const hp = foto.hp || {};
         const hpAktif =
@@ -140,6 +145,7 @@
         };
     }
 
+    // Menulis perubahan posisi ke susunan Laptop atau HP sesuai perangkat aktif.
     function tulisPropertiFoto(foto, perubahan) {
         if (perangkatAktif === "hp") {
             const sudahAdaHp =
@@ -173,6 +179,7 @@
         }
     }
 
+    // Mengubah nilai persentase foto menjadi koordinat piksel pada kanvas logis.
     function kePikselLogis(foto) {
         const W = getLebarLogis();
         const H = tinggiHalamanLogis;
@@ -195,6 +202,7 @@
         };
     }
 
+    // Mengubah koordinat piksel kembali menjadi persentase untuk disimpan.
     function dariPikselLogis(cx, cy, jangkar) {
         const W = getLebarLogis();
         const H = tinggiHalamanLogis;
@@ -203,6 +211,7 @@
         return { x: x, y: y };
     }
 
+    // Mengubah posisi pointer layar menjadi koordinat kanvas sebelum skala.
     function pointerKeLogis(event) {
         const rect = elOverlay.getBoundingClientRect();
         return {
@@ -211,6 +220,7 @@
         };
     }
 
+    // Mengecek apakah titik pointer berada di dalam foto setelah rotasi.
     function titikDiDalamFoto(px, py, foto) {
         if (!foto.aktif) return false;
         const kotak = kePikselLogis(foto);
@@ -226,6 +236,7 @@
         );
     }
 
+    // Menyesuaikan skala iframe dan overlay dengan lebar panggung editor.
     function perbaruiSkalaPanggung() {
         if (!elPanggung || !elWadahSkala || !elIframe || !elOverlay) return;
         const W = getLebarLogis();
@@ -251,6 +262,7 @@
         renderKotakTerpilih();
     }
 
+    // Mengirim daftar foto terbaru ke iframe pratinjau melalui postMessage.
     function kirimDrafKeIframe(sembunyikanId) {
         if (!elIframe || !elIframe.contentWindow) return;
         elIframe.contentWindow.postMessage(
@@ -263,6 +275,7 @@
         );
     }
 
+    // Menggambar bingkai pilihan, pegangan, dan nilai posisi foto aktif.
     function renderKotakTerpilih() {
         if (elKosongPanggung) {
             elKosongPanggung.hidden = daftarFoto.length > 0;
@@ -295,6 +308,7 @@
         perbaruiPanelKanan();
     }
 
+    // Memperbarui iframe, kotak pilihan, daftar lapisan, tabel, dan status tombol.
     function segarkanSemua() {
         kirimDrafKeIframe(idTerpilih);
         renderKotakTerpilih();
@@ -303,6 +317,7 @@
         perbaruiStatusTombol();
     }
 
+    // Menyimpan snapshot sebelum perubahan untuk mendukung undo dan redo.
     function catatRiwayat() {
         riwayatUndo.push({
             foto: salinDalam(daftarFoto),
@@ -315,6 +330,7 @@
         tandaiBelumSimpan(true);
     }
 
+    // Menandai perubahan yang belum diterapkan dan mengatur banner peringatan.
     function tandaiBelumSimpan(status) {
         adaPerubahanBelumSimpan = status;
         if (elBannerBelumSimpan) {
@@ -322,6 +338,7 @@
         }
     }
 
+    // Menampilkan pesan status sementara dengan warna sesuai jenis pesan.
     function tampilkanPesan(teks, jenis) {
         if (!elBannerPesan) return;
         elBannerPesan.textContent = teks;
@@ -332,6 +349,7 @@
         }, 8000);
     }
 
+    // Mengurutkan ulang nomor lapisan setelah foto dihapus atau dipindah.
     function rapikanNomorUrutan() {
         const terurut = daftarFoto.slice().sort(function (a, b) {
             return Number(a.urutan) - Number(b.urutan) || Number(a.id) - Number(b.id);
@@ -341,6 +359,7 @@
         });
     }
 
+    // Menormalisasi sudut rotasi ke rentang -180 sampai 180 derajat.
     function normalkanSudut(derajat) {
         let hasil = ((derajat + 180) % 360 + 360) % 360 - 180;
         if (hasil === -180 && derajat > 0) hasil = 180;
@@ -349,6 +368,7 @@
 
     // ===== HAPUS PERMANEN KE SERVER (DB + STORAGE) =====
 
+    // Menghapus foto dari server lalu memperbarui daftar editor bila berhasil.
     async function hapusFotoServer(foto) {
         const urlHapus = (konfigurasi.urlHapusTemplate || "/pengelola/latar-beranda/__ID__/hapus")
             .replace("__ID__", String(foto.id));
@@ -534,6 +554,7 @@
         perbaruiStatusTombol();
     });
 
+    // Menutup gestur pointer dan mencatat perubahan terakhir ke riwayat.
     function selesaikanGestur(event) {
         if (!gesturAktif) return;
         if (
@@ -555,6 +576,7 @@
 
     // ===== PANEL KANAN, LAPISAN & TABEL GAMBAR =====
 
+    // Menampilkan nilai posisi dan status HP pada panel pengaturan kanan.
     function perbaruiPanelKanan() {
         const foto = daftarFoto.find(function (f) {
             return Number(f.id) === Number(idTerpilih);
@@ -600,6 +622,7 @@
         }
     }
 
+    // Membuat daftar lapisan berdasarkan urutan foto dan status aktif.
     function renderDaftarLapisan() {
         if (!elDaftarLapisan) return;
         elDaftarLapisan.innerHTML = "";
@@ -631,6 +654,7 @@
         });
     }
 
+    // Membuat tabel foto tersimpan beserta nama, posisi, dan aksi.
     function renderTabelGambarTerupload() {
         if (!elTbodyGambar) return;
         if (elJumlahGambar) {
@@ -710,6 +734,7 @@
         });
     }
 
+    // Mengaktifkan atau menonaktifkan tombol undo, redo, apply, dan terapkan.
     function perbaruiStatusTombol() {
         const btnUndo = document.getElementById("le-btn-urungkan");
         const btnRedo = document.getElementById("le-btn-ulangi");
@@ -717,6 +742,7 @@
         if (btnRedo) btnRedo.disabled = riwayatRedo.length === 0;
     }
 
+    // Menjalankan aksi panel seperti urutan, ukuran, rotasi, jangkar, dan hapus.
     function jalankanAksiPanel(aksi) {
         const foto = daftarFoto.find(function (f) {
             return Number(f.id) === Number(idTerpilih);

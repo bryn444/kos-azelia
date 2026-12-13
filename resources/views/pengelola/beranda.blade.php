@@ -1,3 +1,10 @@
+{{--
+  NAMA FILE: resources/views/pengelola/beranda.blade.php
+  FUNGSI: Menampilkan halaman beranda pengelola beserta ringkasan operasional dan kartu "Perlu Dicek".
+  HALAMAN: Panel Pengelola - Beranda.
+  CARA MENGUBAH: Sesuaikan tata letak kartu ringkasan atau daftar aksi periksa di sini.
+--}}
+
 @extends('layouts.panel.main')
 
 {{-- 
@@ -10,6 +17,7 @@
 
 @section('content')
 {{-- ===== BAGIAN: RINGKASAN UTAMA ===== --}}
+{{-- Dua angka utama memberi gambaran cepat kamar terisi dan penghuni menunggak. --}}
 <div class="row mb-4 g-3">
     <div class="col-md-6">
         <div class="card border-0 shadow-sm rounded-4 p-4 text-white bg-primary">
@@ -25,7 +33,7 @@
     </div>
 </div>
 
-{{-- ===== BAGIAN: KARTU PERLU DICEK (TAHAP 9A) ===== --}}
+{{-- Kartu ini hanya muncul bila controller menemukan kondisi yang perlu ditindaklanjuti. --}}
 @if(!empty($itemPerluDicek))
     <div class="mb-5">
         <div class="card border-warning border-2 shadow-sm rounded-4 p-4 bg-white">
@@ -44,7 +52,7 @@
     </div>
 @endif
 
-{{-- ===== BAGIAN: DAFTAR KARTU MENUNGGAK ===== --}}
+{{-- Setiap kartu menunggak menyediakan tombol untuk langsung mencatat pembayaran. --}}
 <div class="mb-5">
     <h2 class="fw-bold text-danger mb-3">Menunggak Pembayaran</h2>
     @forelse($daftarMenunggak as $p)
@@ -71,7 +79,7 @@
     @endforelse
 </div>
 
-{{-- ===== BAGIAN: DAFTAR JATUH TEMPO 7 HARI KE DEPAN ===== --}}
+{{-- Daftar ini memuat penghuni dengan status jatuh tempo atau tambahan waktu. --}}
 <div>
     <h2 class="fw-bold text-dark mb-3">Jatuh Tempo 7 Hari Ke Depan</h2>
     @forelse($daftarJatuhTempo7Hari as $p)

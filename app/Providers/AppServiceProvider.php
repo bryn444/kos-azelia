@@ -27,6 +27,10 @@ use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Throwable;
 
+/**
+ * Service provider untuk mendaftarkan observer dan composer notifikasi aplikasi.
+ * Alasan: Inisialisasi ini dijalankan sekali saat Laravel boot agar semua alur memakai observer yang sama.
+ */
 class AppServiceProvider extends ServiceProvider
 {
     /**
@@ -44,19 +48,18 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        // DITAMBAHKAN TAHAP 11: Mendaftarkan observer InformasiKos secara eksplisit
+        // Observer InformasiKos menjaga data pengetahuan asisten tetap sinkron saat informasi berubah.
         InformasiKos::observe(InformasiKosObserver::class);
 
-        // DITAMBAHKAN TAHAP 10B: Mendaftarkan observer kamar unggulan terisi untuk pengelola
+        // Observer kamar mengirim pengingat unggulan hanya saat perubahan status memenuhi syarat.
         Kamar::observe(KamarUnggulanObserver::class);
 
-        // DIKEMBALIKAN: observer notifikasi Tahap 10 yang terhapus saat file ini ditulis ulang di Tahap 10B.
-        // Tanpa tiga baris ini, pemilik tidak menerima notifikasi pembayaran, penghuni, dan tambahan waktu.
+        // Ketiga observer ini membuat notifikasi pemilik untuk pembayaran, penghuni, dan tambahan waktu.
         Penghuni::observe(PenghuniObserver::class);
         Pembayaran::observe(PembayaranObserver::class);
         TambahanWaktu::observe(TambahanWaktuObserver::class);
 
-        // DITAMBAHKAN TAHAP 10B: View composer pada layouts.panel.main sebagai pemicu cadangan harian & jumlah notif
+        // Composer panel memuat jumlah belum dibaca dan menjalankan pengingat harian sebagai cadangan.
         View::composer('layouts.panel.main', function ($view) {
             if (!Auth::check()) {
                 return;
@@ -76,7 +79,7 @@ class AppServiceProvider extends ServiceProvider
                 if ($sekarang->format('H:i') >= $jamTarget) {
                     $cacheKey = 'kos_pengingat_harian_cek_' . $pengguna->id . '_' . $tanggalKey;
                     if (!Cache::has($cacheKey)) {
-                        // Tandai cek harian maksimal sekali per hari per pengguna di cache
+                        // Cache per pengguna dan tanggal mencegah pengecekan pengingat dijalankan berulang.
                         Cache::put($cacheKey, true, $sekarang->copy()->endOfDay());
 
                         if (method_exists($pengguna, 'isPengelola') && $pengguna->isPengelola()) {

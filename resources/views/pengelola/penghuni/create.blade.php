@@ -10,16 +10,18 @@
 
 @section('content')
 @php
+    // Rentang tanggal dibatasi lima tahun lalu hingga tiga puluh hari ke depan.
     $tglMaks = \Carbon\Carbon::today()->addDays(30)->toDateString();
     $tglMin = \Carbon\Carbon::today()->subYears(5)->toDateString();
 @endphp
 
-{{-- ===== BAGIAN: FORM TAMBAH PENGHUNI BARU ===== --}}
+{{-- Form menampilkan error per field dan menyimpan nilai lama setelah validasi gagal. --}}
 <div class="row justify-content-center">
     <div class="col-md-8">
         <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
             <h2 class="fw-bold mb-4">Tambah Data Penghuni Baru</h2>
 
+            {{-- Pilihan kamar hanya berisi kamar yang berstatus kosong dari controller. --}}
             <form action="{{ route('pengelola.penghuni.store') }}" method="POST">
                 @csrf
                 <div class="mb-4">

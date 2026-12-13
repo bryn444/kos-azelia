@@ -15,6 +15,10 @@ use App\Notifications\PembayaranTercatat;
 use Illuminate\Support\Facades\Auth;
 use Throwable;
 
+/**
+ * Observer untuk mengirim notifikasi pemilik saat pembayaran dicatat atau dibatalkan.
+ * Alasan: Perubahan transaksi dapat berasal dari berbagai alur dan perlu selalu diawasi.
+ */
 class PembayaranObserver
 {
     /**
@@ -27,6 +31,7 @@ class PembayaranObserver
             return;
         }
 
+        // Pembayaran yang sudah dibatalkan saat dibuat tidak boleh memicu notifikasi tercatat.
         if ($pembayaran->dibatalkan_pada !== null) {
             return;
         }
@@ -57,6 +62,7 @@ class PembayaranObserver
             return;
         }
 
+        // Hanya perubahan pada tanggal pembatalan yang boleh memicu notifikasi pembatalan.
         if (!$pembayaran->wasChanged('dibatalkan_pada')) {
             return;
         }

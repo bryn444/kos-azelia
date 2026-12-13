@@ -11,6 +11,10 @@ namespace App\Http\Controllers;
 use App\Models\LogAktivitas;
 use Illuminate\Http\Request;
 
+/**
+ * Controller untuk menampilkan log aktivitas dengan filter tanggal dan jenis aksi.
+ * Alasan: Log bersifat hanya baca dan ditampilkan berbeda menurut route pengelola atau pemilik.
+ */
 class LogAktivitasController extends Controller
 {
     /**

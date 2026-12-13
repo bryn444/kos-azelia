@@ -9,8 +9,16 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
+/**
+ * Migration untuk membuat tabel jejak aktivitas yang hanya memiliki created_at.
+ * Alasan: Log harus append-only agar riwayat aksi tidak dapat diperbarui lewat model.
+ */
 return new class extends Migration
 {
+    /**
+     * Membuat tabel log dengan pelaku, aksi, subjek, perubahan data, IP, dan waktu.
+     * Alasan: Kolom ini memberi konteks cukup untuk memeriksa aktivitas sistem.
+     */
     public function up(): void
     {
         // DITAMBAHKAN TAHAP 9B: Tabel log_aktivitas hanya baca (tanpa updated_at)
@@ -34,6 +42,10 @@ return new class extends Migration
         });
     }
 
+    /**
+     * Menghapus tabel log saat migration dibatalkan.
+     * Alasan: Rollback mengembalikan database ke keadaan sebelum tabel dibuat.
+     */
     public function down(): void
     {
         Schema::dropIfExists('log_aktivitas');

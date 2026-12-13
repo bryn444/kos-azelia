@@ -1,3 +1,10 @@
+{{--
+  NAMA FILE: resources/views/pengelola/kamar/konfirmasi_hapus.blade.php
+  FUNGSI: Menampilkan halaman konfirmasi penghapusan kamar di panel pengelola.
+  HALAMAN: Panel Pengelola - Hapus Kamar.
+  CARA MENGUBAH: Sesuaikan teks peringatan konfirmasi hapus kamar di sini.
+--}}
+
 @extends('layouts.panel.main')
 
 {{--
@@ -11,17 +18,18 @@
 
 @section('content')
 {{-- ===== BAGIAN: KARTU KONFIRMASI HAPUS KAMAR ===== --}}
+{{-- Halaman ini menampilkan dampak hapus sebelum POST penghapusan dikirim. --}}
 <div class="row justify-content-center">
     <div class="col-md-8 col-lg-7">
         <div class="card border-danger shadow-sm rounded-4 p-4 p-md-5 bg-white">
             <h2 class="fw-bold text-danger mb-3">Konfirmasi Hapus Kamar {{ $kamar->nomor_kamar }}</h2>
 
-            {{-- ===== BAGIAN: PERINGATAN UTAMA ===== --}}
+            {{-- Peringatan menegaskan bahwa data kamar dan foto tidak dapat dikembalikan. --}}
             <div class="alert alert-danger rounded-4 p-4 mb-4" role="alert">
                 <p class="fs-4 fw-bold mb-0">Kamar yang dihapus TIDAK bisa dikembalikan, termasuk foto-fotonya.</p>
             </div>
 
-            {{-- ===== BAGIAN: RINGKASAN DATA KAMAR ===== --}}
+            {{-- Ringkasan membantu pengelola memeriksa kamar yang akan dihapus. --}}
             <div class="bg-light border rounded-4 p-4 mb-4">
                 <h3 class="h5 fw-bold mb-3">Ringkasan Kamar</h3>
                 <ul class="list-group list-group-flush bg-transparent fs-5">
@@ -48,7 +56,7 @@
                 </ul>
             </div>
 
-            {{-- ===== BAGIAN: FORM AKSI YA / BATAL ===== --}}
+            {{-- Tombol Ya mengirim POST hapus, sedangkan Batal kembali ke form ubah. --}}
             <form action="{{ route('pengelola.kamar.destroy', $kamar->id) }}" method="POST">
                 @csrf
                 <div class="d-flex flex-column flex-sm-row gap-3">

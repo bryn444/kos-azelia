@@ -1,8 +1,16 @@
+{{--
+  NAMA FILE: resources/views/pemilik/lainnya.blade.php
+  FUNGSI: Menampilkan menu tambahan dan pintasan di panel pemilik.
+  HALAMAN: Panel Pemilik - Lainnya.
+  CARA MENGUBAH: Ubah atau tambahkan menu pada halaman lainnya pemilik di sini.
+--}}
+
 @extends('layouts.panel.main')
 
 @section('title', 'Lainnya - Kos Azelia')
 
 @section('content')
+{{-- Halaman ini mengelompokkan riwayat, pengaturan akun, dan log aktivitas. --}}
 <h2 class="fw-bold mb-4">Pengaturan & Fitur Tambahan Pemilik</h2>
 
 <div class="row g-4">
@@ -24,7 +32,7 @@
         <div class="card border-0 shadow-sm rounded-4 p-4 bg-light h-100">
             <h3 class="fw-bold mb-3">Personalisasi & Akun</h3>
             <div class="d-grid gap-3">
-                {{-- ===== BAGIAN: TAUTAN PENGATURAN NOTIFIKASI (TAHAP 10) ===== --}}
+                {{-- Tautan ini membuka preferensi jenis notifikasi akun pemilik. --}}
                 <a href="{{ route('pemilik.notifikasi.pengaturan') }}" class="btn btn-outline-primary btn-lg rounded-pill py-3 fw-bold text-start px-4">
                     Pengaturan Notifikasi
                 </a>
@@ -38,7 +46,7 @@
     </div>
 </div>
 
-{{-- ===== BAGIAN: KARTU LOG AKTIVITAS (TAHAP 9B) ===== --}}
+{{-- Kartu log mengarahkan pemilik ke riwayat aktivitas hanya baca. --}}
 <div class="col-md-6 mt-4">
     <a href="{{ route('pemilik.log') }}" class="card border-0 shadow-sm rounded-4 p-4 text-decoration-none h-100 bg-white">
         <h3 class="fw-bold text-primary mb-2">Log Aktivitas</h3>

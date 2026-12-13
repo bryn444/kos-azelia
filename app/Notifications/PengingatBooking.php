@@ -11,8 +11,16 @@ namespace App\Notifications;
 use App\Models\Kamar;
 use Illuminate\Notifications\Notification;
 
+/**
+ * Notifikasi database untuk mengingatkan pengelola tentang batas booking kamar.
+ * Alasan: Tahap waktu menentukan teks dan prioritas yang ditampilkan pada kartu.
+ */
 class PengingatBooking extends Notification
 {
+    /**
+     * Menerima kamar, tahap pengingat, dan tanggal booking yang dijadikan kunci unik.
+     * Alasan: Ketiganya dibutuhkan untuk membentuk pesan dan mencegah notifikasi duplikat.
+     */
     public function __construct(
         private readonly Kamar $kamar,
         private readonly string $tahap, // 'besok' | 'hari_ini' | 'lewat'
@@ -37,6 +45,7 @@ class PengingatBooking extends Notification
     {
         $kodeKamar = trim((string) ($this->kamar->denah_slot ?: $this->kamar->nomor_kamar));
 
+        // Match dipakai agar teks mengikuti tahap besok, hari ini, atau sudah lewat.
         $frasaWaktu = match ($this->tahap) {
             'besok' => 'berakhir besok',
             'hari_ini' => 'berakhir hari ini',
@@ -44,6 +53,7 @@ class PengingatBooking extends Notification
         };
 
         $pesan = "Booking Kamar {$kodeKamar} {$frasaWaktu}. Bila penghuninya sudah masuk, catat sebagai penghuni. Bila batal, matikan booking.";
+        // Booking yang jatuh hari ini atau sudah lewat perlu perhatian lebih cepat.
         $prioritas = in_array($this->tahap, ['hari_ini', 'lewat'], true) ? 'tinggi' : 'normal';
 
         return [

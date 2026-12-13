@@ -1,8 +1,17 @@
+{{--
+  NAMA FILE: resources/views/layouts/panel/navbar.blade.php
+  FUNGSI: Bilah navigasi atas (navbar) panel pengelola dan pemilik, memuat lencana notifikasi dan menu profil.
+  HALAMAN: Seluruh halaman panel.
+  CARA MENGUBAH: Ubah menu dropdown akun atau tautan navbar atas di sini.
+--}}
+
 <nav class="navbar navbar-expand navbar-light bg-white border-bottom px-4 py-3 shadow-sm">
     <div class="container-fluid px-0">
         <span class="navbar-brand fw-bold text-primary fs-4">Sistem Informasi Kos Azelia</span>
         <ul class="navbar-nav ms-auto align-items-center gap-2">
+            {{-- Notifikasi dan profil ditampilkan dengan menu yang sesuai peran. --}}
             {{-- ===== BAGIAN: TAUTAN NOTIFIKASI PEMILIK DI NAVBAR (TAHAP 10) ===== --}}
+            {{-- Pemilik memakai teks notifikasi serta lencana jumlah belum dibaca. --}}
             @if(auth()->user()->role === 'pemilik')
                 @php
                     $jmlNotifNav = (int) ($jumlahNotifBelumDibaca ?? 0);
@@ -22,6 +31,7 @@
             @endif
 
             {{-- ===== BAGIAN: LONCENG NOTIFIKASI PENGELOLA DI NAVBAR (DITAMBAHKAN TAHAP 10B) ===== --}}
+            {{-- Pengelola memakai ikon lonceng dan endpoint polling khusus. --}}
             @if(auth()->user()->isPengelola())
                 @php
                     $jmlNotifPengelola = (int) ($jumlahNotifBelumDibaca ?? 0);

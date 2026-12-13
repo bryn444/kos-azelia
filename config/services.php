@@ -1,4 +1,10 @@
 <?php
+/**
+ * NAMA FILE: config/services.php
+ * FUNGSI: Menyimpan kredensial dan konfigurasi untuk layanan pihak ketiga (Postmark, Resend, AWS, Slack).
+ * HALAMAN: Integrasi layanan eksternal di latar belakang aplikasi.
+ * CARA MENGUBAH: Tambahkan atau ubah kunci API layanan pihak ketiga melalui .env.
+ */
 
 return [
 

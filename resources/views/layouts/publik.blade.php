@@ -5,7 +5,7 @@
   CARA MENGUBAH: Ubah menu navigasi atau tautan footer di bawah ini.
 --}}
 @php
-    // DITAMBAHKAN TAHAP 6B: Penanda apakah halaman sedang dibuka di dalam iframe editor pengelola
+    // Penanda ini mengubah overflow dan memuat skrip khusus saat halaman dipratinjau editor.
     $sedangPratinjau = !empty($modePratinjau);
 @endphp
 <!DOCTYPE html>
@@ -18,19 +18,19 @@
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('css/publik.css') }}">
     @if ($sedangPratinjau)
-        {{-- DITAMBAHKAN TAHAP 6B: Sembunyikan scrollbar di dalam iframe agar tinggi diukur murni oleh panggung editor --}}
+        {{-- Scrollbar disembunyikan agar tinggi iframe dihitung tanpa scrollbar internal. --}}
         <style>
             html, body {
                 overflow: hidden !important;
             }
         </style>
     @endif
-    {{-- DITAMBAHKAN REVISI KAMAR 3: Slot @yield('styles') dipakai halaman anak untuk memuat CSS tambahan seperti denah-kamar.css --}}
+    {{-- Slot styles dipakai halaman anak untuk memuat CSS khusus seperti denah kamar. --}}
     @yield('styles')
 </head>
 <body class="{{ $sedangPratinjau ? 'mode-pratinjau-latar' : '' }}">
 
-    {{-- DITAMBAHKAN TAHAP 6A: Kanvas latar belakang utama sebagai anak langsung <body> --}}
+    {{-- Kanvas latar ditempatkan langsung di body agar menjadi lapisan belakang seluruh konten. --}}
     @include('publik.partials.latar-kanvas')
 
     {{-- ===== BAGIAN: NAVBAR PUTIH ===== --}}
@@ -55,7 +55,7 @@
         </div>
     </nav>
 
-    {{-- ===== BAGIAN: KONTEN UTAMA ===== --}}
+    {{-- Konten utama diisi oleh halaman anak melalui @yield('content'). --}}
     <main>
         @yield('content')
     </main>
@@ -80,10 +80,10 @@
     </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    {{-- DITAMBAHKAN REVISI KAMAR 3: Slot @yield('scripts') dipakai halaman anak untuk memuat JS tambahan seperti denah-kamar.js --}}
+    {{-- Slot scripts dipakai halaman anak untuk memuat JavaScript khusus. --}}
     @yield('scripts')
     @if ($sedangPratinjau)
-        {{-- DITAMBAHKAN TAHAP 6B: Skrip sinkronisasi kanvas & tinggi halaman dengan editor pengelola --}}
+        {{-- Skrip ini menyinkronkan kanvas dan tinggi halaman dengan editor pengelola. --}}
         <script src="{{ asset('js/latar-kanvas.js') }}"></script>
     @endif
 </body>

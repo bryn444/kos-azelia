@@ -10,8 +10,16 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
+/**
+ * Migration untuk membuat tabel foto kamar dan relasi ke kamar.
+ * Alasan: Satu kamar dapat memiliki beberapa foto dengan urutan dan satu foto sampul.
+ */
 return new class extends Migration
 {
+    /**
+     * Membuat tabel kamar_foto dengan foreign key yang menghapus foto saat kamar dihapus.
+     * Alasan: Relasi cascade menjaga tidak ada foto yatim setelah kamar dihapus.
+     */
     public function up(): void
     {
         Schema::create('kamar_foto', function (Blueprint $table) {
@@ -24,6 +32,10 @@ return new class extends Migration
         });
     }
 
+    /**
+     * Menghapus tabel kamar_foto saat migration dibatalkan.
+     * Alasan: Rollback mengembalikan skema ke sebelum tabel foto kamar dibuat.
+     */
     public function down(): void
     {
         Schema::dropIfExists('kamar_foto');

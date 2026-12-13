@@ -10,6 +10,7 @@
 
 @section('content')
 {{-- ===== BAGIAN: KONFIRMASI PENGHUNI KELUAR ===== --}}
+{{-- Konfirmasi memerlukan tanggal keluar dan persetujuan jika masih ada tunggakan. --}}
 <div class="row justify-content-center">
     <div class="col-md-7">
         <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white border-top border-danger border-5">
@@ -18,6 +19,7 @@
                 Apakah Anda yakin ingin menandai penghuni <strong>{{ $penghuni->nama_lengkap }}</strong> (Kamar {{ $penghuni->kamar->nomor_kamar ?? '-' }}) telah keluar dari kos?
             </p>
 
+            {{-- Persetujuan tunggakan ditampilkan hanya bila penghuni masih menunggak. --}}
             @if(($jumlahBulanMenunggak ?? 0) > 0)
                 <div class="alert alert-warning rounded-4 p-4 mb-4 fs-5">
                     Penghuni tercatat masih menunggak <strong>{{ $jumlahBulanMenunggak }} bulan</strong>.

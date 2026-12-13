@@ -11,6 +11,10 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * Model untuk mencatat pembayaran penghuni beserta pengguna yang mencatat transaksi.
+ * Alasan: Menghubungkan bukti pembayaran dengan penghuni dan pelaku pencatatan.
+ */
 class Pembayaran extends Model
 {
     protected $table = 'pembayaran';

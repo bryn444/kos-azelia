@@ -12,8 +12,16 @@ use App\Models\Pembayaran;
 use Carbon\Carbon;
 use Illuminate\Notifications\Notification;
 
+/**
+ * Notifikasi database untuk memberi tahu pemilik bahwa pembayaran tunai telah dicatat.
+ * Alasan: Pesan memuat periode, nominal, pencatat, dan waktu agar mudah diaudit.
+ */
 class PembayaranTercatat extends Notification
 {
+    /**
+     * Menerima pembayaran baru beserta nama pengelola yang mencatatnya.
+     * Alasan: Keduanya dipakai untuk menyusun pesan notifikasi yang informatif.
+     */
     public function __construct(
         private readonly Pembayaran $pembayaran,
         private readonly string $namaPencatat

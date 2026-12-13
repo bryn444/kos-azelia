@@ -10,6 +10,10 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
+/**
+ * Migration untuk menambah atribut denah, fasilitas, ukuran, dan booking pada kamar.
+ * Alasan: Kolom ini mendukung tampilan denah serta pengaturan kamar yang lebih lengkap.
+ */
 return new class extends Migration
 {
     /**

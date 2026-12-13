@@ -47,7 +47,7 @@
     --le-bayangan-pegangan: 0 2px 6px rgba(0, 0, 0, 0.35);
 }
 
-/* ===== BARIS KONTROL ATAS ===== */
+/* Baris kontrol atas memuat unggah, perangkat, undo/redo, apply, dan terapkan. */
 .le-toolbar-atas {
     display: flex;
     flex-wrap: wrap;
@@ -144,7 +144,7 @@
     cursor: pointer;
 }
 
-/* ===== BANNER STATUS & PETUNJUK ===== */
+/* Banner status memberi umpan balik sukses, error, atau perubahan belum diterapkan. */
 .le-banner-status {
     padding: 10px 14px;
     border-radius: var(--le-radius-tombol);
@@ -188,7 +188,7 @@
     margin: 0;
 }
 
-/* ===== TATA LETAK DUA KOLOM UTAMA ===== */
+/* Tata letak dua kolom memisahkan panggung pratinjau dan panel pengaturan. */
 .le-area-kerja {
     display: grid;
     grid-template-columns: minmax(0, 1fr) var(--le-lebar-panel-kanan);
@@ -196,7 +196,7 @@
     align-items: start;
 }
 
-/* ===== KOLOM KIRI: PANGGUNG PRATINJAU ===== */
+/* Panggung kiri menampilkan iframe publik dan overlay interaktif. */
 .le-panggung {
     background-color: var(--le-latar-panggung);
     border-radius: var(--le-radius-panel);
@@ -227,7 +227,7 @@
     display: block;
 }
 
-/* Lapisan overlay interaktif di atas iframe */
+/* Overlay menerima drag, resize, dan rotasi di atas iframe yang tidak aktif. */
 .le-overlay-kanvas {
     position: absolute;
     top: 0;
@@ -239,7 +239,7 @@
     overflow: hidden;
 }
 
-/* Garis bantu vertikal saat foto mendekati tengah horizontal (X = 50%) */
+/* Garis bantu vertikal muncul saat foto mendekati titik tengah horizontal. */
 .le-garis-tengah {
     position: absolute;
     top: 0;
@@ -257,7 +257,7 @@
     display: block;
 }
 
-/* Kotak foto terpilih di atas pratinjau */
+/* Kotak pilihan menampilkan bingkai, pegangan ukuran, dan pegangan rotasi. */
 .le-kotak-terpilih {
     position: absolute;
     top: 0;
@@ -286,7 +286,7 @@
     pointer-events: none;
 }
 
-/* Pegangan bulat di keempat sudut bingkai */
+/* Empat pegangan sudut mengubah ukuran foto dari arah yang berbeda. */
 .le-pegangan-sudut {
     position: absolute;
     width: calc(44px / var(--le-skala, 1));
@@ -314,7 +314,7 @@
 .le-pegangan-sudut[data-sudut="bl"] { top: 100%; left: 0; cursor: nesw-resize; }
 .le-pegangan-sudut[data-sudut="br"] { top: 100%; left: 100%; cursor: nwse-resize; }
 
-/* Pegangan bulat untuk memutar di bawah-tengah bingkai */
+/* Pegangan rotasi berada di bawah bingkai dan menampilkan nilai derajat. */
 .le-pegangan-putar {
     position: absolute;
     top: calc(100% + (28px / var(--le-skala, 1)));
@@ -365,7 +365,7 @@
     display: block;
 }
 
-/* Pesan kosong di atas panggung jika belum ada foto */
+/* Pesan kosong membantu pengguna mengunggah foto pertama. */
 .le-kosong-panggung {
     position: absolute;
     top: 24px;
@@ -381,7 +381,7 @@
     text-align: center;
 }
 
-/* ===== KOLOM KANAN: PEMBUNGKUS PANEL EDIT + TABEL GAMBAR ===== */
+/* Kolom kanan memuat panel edit dan tabel gambar yang sudah terupload. */
 .le-kolom-kanan {
     display: flex;
     flex-direction: column;
@@ -433,7 +433,7 @@
     cursor: pointer;
 }
 
-/* Tab Atur & Lapisan */
+/* Tab Atur dan Lapisan mengubah jenis pengaturan yang ditampilkan. */
 .le-tab-bar {
     display: grid;
     grid-template-columns: 1fr 1fr;

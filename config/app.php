@@ -1,4 +1,10 @@
 <?php
+/**
+ * NAMA FILE: config/app.php
+ * FUNGSI: Mengatur konfigurasi inti aplikasi seperti nama, mode debug, URL, zona waktu, dan pelokalan.
+ * HALAMAN: Seluruh halaman aplikasi (backend, frontend, dan konsol Artisan).
+ * CARA MENGUBAH: Ubah nilai langsung atau sesuaikan variabel pada file .env.
+ */
 
 return [
 
@@ -66,6 +72,7 @@ return [
     |
     */
 
+    // Nilai timezone terakhir ini yang dipakai Laravel karena kedua pengaturan memakai nama kunci yang sama.
     'timezone' => 'UTC',
 
     /*

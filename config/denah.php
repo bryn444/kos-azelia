@@ -8,6 +8,7 @@
 
 return [
     // Ukuran viewBox SVG denah (disalin persis dari prototipe HTML tanpa mengubah koordinat)
+    // Angka viewBox menentukan area gambar SVG yang terlihat tanpa mengubah ukuran koordinat.
     'viewbox' => '0 0 560 670',
 
     // Koordinat struktur bangunan dan posisi slot kamar per lantai
@@ -101,12 +102,14 @@ return [
     ],
 
     // Aturan lama waktu booking kamar (dalam satuan hari)
+    // Nilai hari dipakai untuk menghitung tenggat booking dari tanggal hari ini.
     'booking' => [
         'bawaan_hari' => 7,  // Lama booking default saat saklar booking diaktifkan
         'maks_hari'   => 60, // Batas maksimal lama booking dari hari ini
     ],
 
     // Daftar pilihan checkbox fasilitas standar pada form kamar
+    // Urutan daftar ini menentukan urutan pilihan fasilitas pada form kamar.
     'fasilitas_pilihan' => [
         'Kasur',
         'Lemari',

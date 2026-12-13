@@ -1,6 +1,6 @@
 <?php
 /**
- * NAMA FILE: PenghuniController.php (DIPERBARUI TAHAP 9A)
+ * NAMA FILE: app/Http/Controllers/Pengelola/PenghuniController.php
  * FUNGSI: Mengelola data penghuni, normalisasi nomor HP, validasi tanggal masuk, dan proses keluar aman.
  * HALAMAN: Panel Pengelola - Modul Penghuni.
  * CARA MENGUBAH: Sesuaikan aturan format nomor HP atau rentang tanggal masuk bila diperlukan.
@@ -16,6 +16,10 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
+/**
+ * Controller untuk mengelola daftar, penambahan, perubahan, dan keluar penghuni.
+ * Alasan: Semua perubahan penghuni perlu menyinkronkan kamar serta menjaga format data yang valid.
+ */
 class PenghuniController extends Controller
 {
     /**

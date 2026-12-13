@@ -1,4 +1,10 @@
 <?php
+/**
+ * NAMA FILE: config/filesystems.php
+ * FUNGSI: Mengatur disk penyimpanan berkas (lokal, publik, S3) dan tautan simbolik storage.
+ * HALAMAN: Halaman unggah foto kamar, bukti pembayaran, dan manajemen berkas media.
+ * CARA MENGUBAH: Ubah disk default atau tambahkan konfigurasi disk baru di array disks.
+ */
 
 return [
 
@@ -30,6 +36,7 @@ return [
 
     'disks' => [
 
+        // Disk local menyimpan berkas privat dan tidak langsung dapat diakses melalui URL publik.
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
@@ -38,6 +45,7 @@ return [
             'report' => false,
         ],
 
+        // Disk public menyimpan berkas yang dapat diakses melalui URL /storage.
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),
@@ -47,6 +55,7 @@ return [
             'report' => false,
         ],
 
+        // Pengaturan S3 dipakai bila penyimpanan berkas dipindahkan ke layanan objek awan.
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),

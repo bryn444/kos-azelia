@@ -10,6 +10,7 @@
 <div class="le-editor-pembungkus">
 
     {{-- ===== BAGIAN: BARIS KONTROL ATAS ===== --}}
+    {{-- Toolbar mengatur unggah, perangkat pratinjau, undo/redo, apply, dan terapkan. --}}
     <div class="le-toolbar-atas">
         <div class="le-toolbar-kiri">
             <input type="file" id="le-input-unggah" accept="image/png,image/jpeg,image/webp" multiple hidden>
@@ -36,7 +37,7 @@
         </div>
     </div>
 
-    {{-- ===== BAGIAN: BANNER STATUS & PETUNJUK SINGKAT ===== --}}
+    {{-- Banner memberi tahu apakah perubahan masih perlu diterapkan. --}}
     <div id="le-banner-belum-simpan" class="le-banner-status peringatan">
         Ada perubahan yang belum diterapkan. Klik "Apply" untuk mengunci ke pratinjau, lalu klik "Terapkan" agar tampil di halaman calon penghuni.
     </div>
@@ -49,10 +50,10 @@
         <p>3. Klik Apply untuk mengunci posisi di pratinjau, lalu tekan Terapkan.</p>
     </div>
 
-    {{-- ===== BAGIAN: AREA KERJA DUA KOLOM ===== --}}
+    {{-- Area kerja memisahkan panggung pratinjau dan panel pengaturan. --}}
     <div class="le-area-kerja">
 
-        {{-- KOLOM KIRI: PANGGUNG PRATINJAU --}}
+        {{-- Panggung memuat iframe publik dan overlay yang dapat digeser atau diputar. --}}
         <div id="le-panggung" class="le-panggung">
             <div id="le-kosong-panggung" class="le-kosong-panggung" hidden>
                 Belum ada foto latar. Klik <strong>Upload Gambar</strong> di kiri atas untuk menambahkan hiasan.
@@ -91,7 +92,7 @@
             </div>
         </div>
 
-        {{-- KOLOM KANAN: PANEL EDIT + TABEL GAMBAR TERUPLOAD --}}
+        {{-- Panel kanan mengatur posisi, lapisan, serta daftar gambar terupload. --}}
         <div class="le-kolom-kanan">
             <aside class="le-panel-edit" aria-label="Panel pengaturan posisi latar">
                 <h2 class="le-judul-panel-edit">edit</h2>
@@ -107,7 +108,7 @@
                         <button type="button" class="le-tab-btn" data-tab="lapisan" role="tab">Lapisan</button>
                     </div>
 
-                    {{-- ===== BAGIAN: TAB ATUR ===== --}}
+                    {{-- Tab Atur berisi aksi urutan, ukuran, rotasi, jangkar, dan hapus. --}}
                     <div id="le-tab-atur" class="le-isi-tab aktif">
                         <div class="le-grid-2">
                             <button type="button" class="le-tombol-panel" data-aksi="maju">Maju</button>
@@ -151,7 +152,7 @@
                         </div>
                     </div>
 
-                    {{-- ===== BAGIAN: TAB LAPISAN ===== --}}
+                    {{-- Tab Lapisan diisi dinamis oleh JavaScript sesuai urutan foto. --}}
                     <div id="le-tab-lapisan" class="le-isi-tab">
                         <div id="le-daftar-lapisan" class="le-daftar-lapisan"></div>
                     </div>
@@ -168,7 +169,7 @@
                 </div>
             </aside>
 
-            {{-- ===== BAGIAN: TABEL GAMBAR YANG TELAH TERUPLOAD ===== --}}
+            {{-- Tabel ini menampilkan foto yang sudah tersimpan dan aksi tiap foto. --}}
             <section class="le-kartu-galeri" aria-label="Daftar gambar yang telah terupload">
                 <div class="le-header-galeri">
                     <h3>Gambar Terupload</h3>
@@ -198,7 +199,7 @@
     </div>
 </div>
 
-{{-- Data awal dan URL endpoint untuk JavaScript --}}
+{{-- Data awal dan endpoint diserialisasi untuk JavaScript editor. --}}
 @php
     $_leDataAwal = [
         'foto' => $dataAwalEditor ?? [],

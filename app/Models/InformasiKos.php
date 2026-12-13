@@ -14,6 +14,10 @@ use Illuminate\Database\Eloquent\Model;
 
 // DITAMBAHKAN TAHAP 11: Mendaftarkan observer agar perubahan informasi_kos tersinkron ke Asisten Kos API
 #[ObservedBy([InformasiKosObserver::class])]
+/**
+ * Model untuk menyimpan informasi kos yang ditampilkan pada halaman publik dan dikelola pengelola.
+ * Alasan: Menghubungkan data informasi_kos dengan observer supaya perubahan dapat disinkronkan.
+ */
 class InformasiKos extends Model
 {
     protected $table = 'informasi_kos';

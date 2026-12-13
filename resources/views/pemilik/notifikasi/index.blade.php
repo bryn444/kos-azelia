@@ -1,9 +1,17 @@
+{{--
+  NAMA FILE: resources/views/pemilik/notifikasi/index.blade.php
+  FUNGSI: Menampilkan daftar notifikasi (semua / belum dibaca) untuk pemilik kos.
+  HALAMAN: Panel Pemilik - Notifikasi.
+  CARA MENGUBAH: Sesuaikan daftar kartu notifikasi atau tombol aksi di sini.
+--}}
+
 @extends('layouts.panel.main')
 
 @section('title', 'Notifikasi Pemilik - Kos Azelia')
 
 @section('content')
 {{-- ===== BAGIAN: HEADER DAN TOMBOL AKSI ATAS ===== --}}
+{{-- Tombol baca semua hanya muncul bila masih ada notifikasi belum dibaca. --}}
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
     <div>
         <h2 class="fw-bold mb-1">Notifikasi Pemilik</h2>
@@ -26,7 +34,7 @@
     </div>
 </div>
 
-{{-- ===== BAGIAN: TAB FILTER SEMUA & BELUM DIBACA ===== --}}
+{{-- Tab menentukan query notifikasi yang diambil oleh controller. --}}
 <div class="d-flex flex-wrap gap-3 mb-4">
     <a href="{{ route('pemilik.notifikasi', ['tab' => 'semua']) }}"
        class="btn btn-lg rounded-pill px-4 fw-bold notif-btn-60 {{ $tab === 'semua' ? 'btn-primary' : 'btn-outline-primary' }}">
@@ -41,7 +49,7 @@
     </a>
 </div>
 
-{{-- ===== BAGIAN: DAFTAR KARTU NOTIFIKASI ===== --}}
+{{-- Kategori dipakai untuk memilih kode ikon singkat pada setiap kartu. --}}
 @php
     $labelIkon = [
         'pembayaran_tercatat' => 'RP',
@@ -59,6 +67,7 @@
     </div>
 @else
     <div class="d-flex flex-column gap-3">
+        {{-- Data payload disimpan sebagai JSON dan dibaca per item. --}}
         @foreach($notifikasis as $item)
             @php
                 $data = (array) $item->data;

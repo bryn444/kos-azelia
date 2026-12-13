@@ -3,12 +3,13 @@
 @section('title', 'Kelola Penghuni - Kos Azelia')
 
 @section('content')
+{{-- Pencarian mengirim kata kunci melalui GET dan mempertahankan nilainya. --}}
 <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
     <h2 class="fw-bold mb-0">Daftar Penghuni Kos</h2>
     <a href="{{ route('pengelola.penghuni.create') }}" class="btn btn-primary rounded-pill px-4 py-3 fw-bold fs-5">Tambah Penghuni Baru</a>
 </div>
 
-<!-- Form Pencarian -->
+{{-- Form pencarian memeriksa nama, nomor HP, dan nomor kamar. --}}
 <div class="card border-0 shadow-sm rounded-4 p-3 mb-4 bg-white">
     <form action="{{ route('pengelola.penghuni') }}" method="GET" class="row g-2">
         <div class="col-md-10">
@@ -33,6 +34,7 @@
             </tr>
         </thead>
         <tbody>
+            {{-- Status pembayaran dihitung dari model saat baris ditampilkan. --}}
             @forelse($penghunis as $p)
                 @php $st = $p->status_pembayaran; @endphp
                 <tr class="{{ $p->status === 'keluar' ? 'table-secondary text-muted' : '' }}">

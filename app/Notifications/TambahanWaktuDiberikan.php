@@ -12,8 +12,16 @@ use App\Models\TambahanWaktu;
 use Carbon\Carbon;
 use Illuminate\Notifications\Notification;
 
+/**
+ * Notifikasi database untuk memberi tahu pemilik bahwa tenggat bayar diperpanjang.
+ * Alasan: Pesan menyimpan penghuni, kamar, tenggat baru, dan alasan keringanan.
+ */
 class TambahanWaktuDiberikan extends Notification
 {
+    /**
+     * Menerima catatan tambahan waktu yang baru dibuat.
+     * Alasan: Relasi penghuni dan kamar dibaca dari model ini untuk menyusun pesan.
+     */
     public function __construct(
         private readonly TambahanWaktu $tambahanWaktu
     ) {

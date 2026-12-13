@@ -1,4 +1,9 @@
-<?php
+/**
+ * NAMA FILE: database/seeders/DatabaseSeeder.php
+ * FUNGSI: Mengisi data awal (seeder) untuk pengguna, kamar, penghuni contoh, pembayaran, dan informasi kos.
+ * HALAMAN: Inisialisasi Database / Seeding.
+ * CARA MENGUBAH: Ubah atau tambahkan data contoh pada method run().
+ */
 
 namespace Database\Seeders;
 
@@ -12,11 +17,19 @@ use App\Models\TambahanWaktu;
 use App\Models\InformasiKos;
 use Carbon\Carbon;
 
+/**
+ * Seeder untuk membuat data awal akun, kamar, penghuni, pembayaran, dan informasi kos.
+ * Alasan: Data contoh memudahkan pengujian fitur tanpa mengisi database secara manual.
+ */
 class DatabaseSeeder extends Seeder
 {
+    /**
+     * Membuat akun, 15 kamar, penghuni contoh, pembayaran, dan informasi kos.
+     * Alasan: Urutan dibuat dari akun hingga informasi agar relasi foreign key tersedia.
+     */
     public function run(): void
     {
-        // 1. Akun Pengguna
+        // Akun dibuat terlebih dahulu karena data penghuni dan pembayaran tidak membutuhkan akun langsung.
         Pengguna::create([
             'username' => 'kakek',
             'password' => Hash::make('kos12345'),
@@ -31,7 +44,7 @@ class DatabaseSeeder extends Seeder
             'nama_lengkap' => 'Ibu Endang Supriyatin',
         ]);
 
-        // 2. 15 Kamar (K01 - K15)
+        // Lima belas kamar dibuat berurutan agar nomor K01 sampai K15 konsisten.
         for ($i = 1; $i <= 15; $i++) {
             $nomor = 'K' . str_pad($i, 2, '0', STR_PAD_LEFT);
             Kamar::create([
@@ -41,7 +54,7 @@ class DatabaseSeeder extends Seeder
             ]);
         }
 
-        // 3. 14 Penghuni Putri
+        // Empat belas penghuni dibuat untuk mewakili berbagai status pembayaran.
         $namaPenghuni = [
             'Siti Nurhaliza', 'Aulia Rahma', 'Anisa Putri', 'Dewi Lestari',
             'Rina Safitri', 'Bunga Citra', 'Nabila Maharani', 'Tia Astuti',
@@ -52,9 +65,10 @@ class DatabaseSeeder extends Seeder
         $today = Carbon::today();
 
         foreach ($namaPenghuni as $index => $nama) {
-            $kamarId = $index + 1; // Kamar 1 s.d 14
+            // Indeks penghuni dipakai sebagai kamar 1 sampai 14 agar satu kamar satu penghuni.
+            $kamarId = $index + 1;
             
-            // Variasikan tanggal masuk untuk skenario testing
+            // Tanggal masuk divariasikan untuk menghasilkan skenario tunggakan, jatuh tempo, dan lunas.
             if ($index < 3) {
                 // 2-3 Penghuni Menunggak (Tanggal masuk lama, tidak bayar bulan ini)
                 $tanggalMasuk = $today->copy()->subMonths(3)->day(5);
@@ -77,7 +91,7 @@ class DatabaseSeeder extends Seeder
                 'status' => 'aktif',
             ]);
 
-            // Buat Riwayat Pembayaran Contoh
+            // Pembayaran contoh dibuat untuk penghuni yang sudah melewati masa awal.
             if ($index >= 6 && $index != 6) {
                 // Lunas untuk periode berjalan
                 $jt = $tanggalMasuk->copy()->addMonth()->subDay();
@@ -90,7 +104,7 @@ class DatabaseSeeder extends Seeder
                 ]);
             }
 
-            // Case Tambahan Waktu
+            // Penghuni tertentu diberi tambahan waktu untuk menguji status keringanan.
             if ($index == 6) {
                 TambahanWaktu::create([
                     'penghuni_id' => $penghuni->id,
@@ -101,7 +115,7 @@ class DatabaseSeeder extends Seeder
             }
         }
 
-        // 4. Informasi Kos
+        // Informasi kos dibuat terakhir agar dapat ditampilkan pada halaman publik dan asisten.
         $infoList = [
             ['kategori' => 'harga', 'judul' => 'Tarif Sewa Kamar', 'deskripsi' => 'Rp550.000 per bulan (sudah termasuk listrik, air, dan Wi-Fi).'],
             ['kategori' => 'fasilitas', 'judul' => 'Fasilitas Kamar & Umum', 'deskripsi' => 'Kamar mandi dalam/luar, kasur, lemari baju, Wi-Fi gratis 24 jam, dapur bersama, dan tempat jemuran.'],

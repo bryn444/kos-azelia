@@ -3,11 +3,13 @@
 @section('title', 'Ubah Penghuni - Kos Azelia')
 
 @section('content')
+{{-- Form mengisi nilai lama dan memberi pilihan kamar kosong atau kamar saat ini. --}}
 <div class="row justify-content-center">
     <div class="col-md-8">
         <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
             <h2 class="fw-bold mb-4">Ubah Data Penghuni {{ $penghuni->nama_lengkap }}</h2>
 
+            {{-- Nilai old dipakai bila validasi gagal agar isian pengguna tidak hilang. --}}
             <form action="{{ route('pengelola.penghuni.update', $penghuni->id) }}" method="POST">
                 @csrf
                 <div class="mb-4">

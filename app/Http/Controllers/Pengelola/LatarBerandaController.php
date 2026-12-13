@@ -23,6 +23,10 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
+/**
+ * Controller untuk mengelola foto latar beranda, posisi perangkat, pratinjau, dan reset tampilan.
+ * Alasan: Perubahan visual harus divalidasi dan disimpan atomik agar editor serta halaman publik selaras.
+ */
 class LatarBerandaController extends Controller
 {
     private const AREA = 'utama';
@@ -38,6 +42,10 @@ class LatarBerandaController extends Controller
     private const MIN_ROT = -180;
     private const MAKS_ROT = 180;
 
+    /**
+     * Menyimpan service pengambil data latar yang dipakai untuk pratinjau dan respons JSON.
+     * Alasan: Service memusatkan aturan pemilihan foto aktif agar controller tidak mengulang logika.
+     */
     public function __construct(
         private readonly LatarBerandaService $latarService
     ) {
@@ -403,6 +411,10 @@ class LatarBerandaController extends Controller
         return redirect()->route('pengelola.latar')->with('success', $pesanSukses);
     }
 
+    /**
+     * Memeriksa apakah empat nilai posisi berada dalam batas yang diperbolehkan.
+     * Alasan: Nilai di luar rentang dapat merusak posisi gambar pada editor maupun halaman publik.
+     */
     private function angkaDalamRentang(mixed $x, mixed $y, mixed $lebar, mixed $rot): bool
     {
         if (!is_numeric($x) || !is_numeric($y) || !is_numeric($lebar) || !is_numeric($rot)) {

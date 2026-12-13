@@ -9,6 +9,7 @@
 @section('title', 'Kamar ' . $kamar->nomor_kamar . ' - Kos Azelia')
 
 @section('content')
+{{-- Detail kamar menampilkan foto, status, tarif, deskripsi, dan tautan WhatsApp. --}}
 <div class="container my-5">
     <div class="mb-4">
         <a href="{{ route('publik.index') }}#kamar" class="text-decoration-none text-muted fw-semibold">← Kembali ke Beranda</a>
@@ -16,7 +17,7 @@
 
     <div class="row g-5">
         <div class="col-lg-7">
-            {{-- Foto Utama Kamar (Standar Bersama) --}}
+            {{-- Foto utama memakai URL standar yang disediakan model kamar. --}}
             <div class="mb-3" style="height: 400px; border-radius: 24px; overflow: hidden; background-color: #E5E7EB;">
                 <img src="{{ $kamar->sampul_url }}" alt="Kamar {{ $kamar->nomor_kamar }}" id="fotoUtama" class="w-100 h-100 object-fit-cover shadow-sm">
             </div>
@@ -26,6 +27,7 @@
             <div class="p-4 bg-light rounded-4 border h-100 d-flex flex-column">
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <h1 class="fw-bold mb-0">Kamar {{ $kamar->nomor_kamar }}</h1>
+                    {{-- Status ditampilkan sebagai Terisi atau Tersedia sesuai kolom kamar. --}}
                     @if($kamar->status === 'terisi')
                         <span class="badge bg-secondary px-3 py-2 fs-6">Terisi</span>
                     @else

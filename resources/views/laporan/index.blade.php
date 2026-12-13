@@ -1,3 +1,10 @@
+{{--
+  NAMA FILE: resources/views/laporan/index.blade.php
+  FUNGSI: Menampilkan halaman pratinjau laporan bulanan keuangan dan daftar penghuni belum bayar.
+  HALAMAN: Panel Pengelola & Pemilik - Laporan.
+  CARA MENGUBAH: Sesuaikan tata letak tabel atau kartu ringkasan di sini.
+--}}
+
 @extends('layouts.panel.main')
 
 @section('title', 'Laporan Bulanan - Kos Azelia')

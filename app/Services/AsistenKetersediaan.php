@@ -13,6 +13,10 @@ namespace App\Services;
 use App\Models\Kamar;
 use Illuminate\Support\Facades\Schema;
 
+/**
+ * Service untuk menjawab pertanyaan ketersediaan kamar dengan data terbaru dari database.
+ * Alasan: Jawaban lokal dapat dibuat cepat dan aman tanpa mengirim data privat ke layanan eksternal.
+ */
 class AsistenKetersediaan
 {
     /**
@@ -53,6 +57,7 @@ class AsistenKetersediaan
      */
     public function jawab(): array
     {
+        // Kolom denah mungkin belum tersedia pada database lama, sehingga status dihitung dengan cara berbeda.
         $adaKolomDenah = Schema::hasTable('kamar') && Schema::hasColumn('kamar', 'denah_slot');
 
         $query = Kamar::query();
@@ -64,6 +69,7 @@ class AsistenKetersediaan
         $totalKamar = $kamars->count();
 
         $semuaTarif = [];
+        // Daftar kamar kosong dipisah per lantai agar jawaban mudah dibaca calon penghuni.
         $kosongPerLantai = [
             1 => [],
             2 => [],
@@ -77,6 +83,7 @@ class AsistenKetersediaan
                 $semuaTarif[] = $tarif;
             }
 
+            // Database baru memakai status_tampil; database lama hanya memakai kolom status.
             $status = $adaKolomDenah
                 ? (string) $kamar->status_tampil
                 : ((string) $kamar->status === 'terisi' ? 'terisi' : 'kosong');
@@ -88,6 +95,7 @@ class AsistenKetersediaan
                     : (string) $kamar->nomor_kamar;
                 $tarifLabel = $this->formatRupiah($tarif);
 
+                // Kamar di luar lantai 1 dan 2 dimasukkan ke kelompok lainnya agar tidak hilang.
                 $lantai = $adaKolomDenah ? (int) ($kamar->lantai_denah ?? 0) : 0;
                 if (!isset($kosongPerLantai[$lantai])) {
                     $lantai = 0;
@@ -111,6 +119,7 @@ class AsistenKetersediaan
             $baris[] = 'Kamar kosong lainnya: ' . implode(', ', $kosongPerLantai[0]) . '.';
         }
 
+        // Rentang tarif hanya ditampilkan bila sekurang-kurangnya ada satu tarif yang valid.
         if ($rentangTarifText !== null) {
             $baris[] = "Kisaran tarif kamar: {$rentangTarifText} per bulan.";
         }

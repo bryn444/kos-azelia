@@ -10,6 +10,7 @@
 
 @section('content')
 {{-- ===== BAGIAN: KONFIRMASI TAMBAHAN WAKTU ===== --}}
+{{-- Ringkasan di bawah dipakai pengelola memeriksa tenggat sebelum menyimpan. --}}
 <div class="row justify-content-center">
     <div class="col-md-8">
         <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
@@ -29,6 +30,7 @@
                     <div>Alasan: <em>"{{ $alasan }}"</em></div>
                 </div>
 
+                {{-- Jika sudah ada tambahan aktif, pengelola wajib mencentang persetujuan penggantian. --}}
                 @if(!empty($tambahanAktif))
                     <div class="alert alert-warning rounded-4 p-4 mb-4 fs-5">
                         <div class="fw-bold text-dark mb-2">

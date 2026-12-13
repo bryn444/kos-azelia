@@ -15,6 +15,10 @@ use Carbon\Carbon;
 use Illuminate\Support\Facades\Schema;
 use Throwable;
 
+/**
+ * Observer untuk mengirim pengingat saat kamar unggulan berubah menjadi terisi.
+ * Alasan: Deteksi perubahan status dijalankan otomatis dan tidak bergantung pada satu controller.
+ */
 class KamarUnggulanObserver
 {
     /**
@@ -36,6 +40,7 @@ class KamarUnggulanObserver
                 return;
             }
 
+            // Database lama tidak memiliki denah, sehingga status lama dibaca langsung dari kolom status.
             $adaKolomDenah = Schema::hasColumn('kamar', 'denah_slot');
             $statusBaru = $adaKolomDenah ? (string) $kamar->status_tampil : (string) $kamar->status;
 
@@ -55,6 +60,7 @@ class KamarUnggulanObserver
                 return;
             }
 
+            // Kunci harian mencegah notifikasi yang sama dibuat berulang dalam satu hari.
             $kunciUnik = 'unggulan-terisi:' . (int) $kamar->id . ':' . now()->toDateString();
             $pengelolas = Pengguna::where('role', 'pengelola')->get();
 

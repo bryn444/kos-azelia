@@ -10,6 +10,7 @@
 
 @section('content')
 {{-- ===== BAGIAN: HEADER & TOMBOL ATAS ===== --}}
+{{-- Tombol baca semua hanya tampil bila masih ada notifikasi belum dibaca. --}}
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
     <div>
         <h2 class="fw-bold mb-1">Notifikasi Pengelola</h2>
@@ -32,7 +33,7 @@
     </div>
 </div>
 
-{{-- ===== BAGIAN: TAB FILTER SEMUA & BELUM DIBACA ===== --}}
+{{-- Tab memilih query semua atau belum dibaca pada controller. --}}
 <div class="d-flex flex-wrap gap-3 mb-4">
     <a href="{{ route('pengelola.notifikasi', ['tab' => 'semua']) }}"
        class="btn btn-lg rounded-pill px-4 fw-bold notif-btn-60 {{ $tab === 'semua' ? 'btn-primary' : 'btn-outline-primary' }}">
@@ -47,7 +48,7 @@
     </a>
 </div>
 
-{{-- ===== BAGIAN: DAFTAR KARTU NOTIFIKASI PENGELOLA ===== --}}
+{{-- Label ikon disesuaikan dengan kategori notifikasi pengelola. --}}
 @php
     $labelIkon = [
         'pengingat_bayar' => 'BYR',
@@ -63,6 +64,7 @@
     </div>
 @else
     <div class="d-flex flex-column gap-3">
+        {{-- Payload JSON dibaca untuk judul, pesan, tujuan, dan aksi kedua. --}}
         @foreach($notifikasis as $item)
             @php
                 $data = (array) $item->data;
